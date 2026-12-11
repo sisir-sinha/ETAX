@@ -13,7 +13,7 @@
     "smoke": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs",
     "test": "npm run test:app",
     "test:sql": "python3 supabase/tests/verify_sql.py",
-    "test:app": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs"
+    "test:app": "node scripts/test-tax-calculator.mjs && node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",

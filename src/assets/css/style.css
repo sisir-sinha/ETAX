@@ -406,6 +406,35 @@ h1,h2,h3,h4,h5{font-family:var(--head);color:var(--navy-ink);line-height:1.2;fon
 .calc-rows .cr{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px dashed rgba(255,255,255,.14);padding-bottom:.45rem}
 .calc-note{font-size:.78rem;color:#8fb0d4;margin-top:1rem}
 
+/* Bangladesh personal income-tax calculator */
+.calc-bd{grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:1.5rem}
+.calc-form{padding:1.45rem}
+.calc-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.calc-form .form-group small{display:block;color:#718096;font-size:.75rem;line-height:1.45;margin-top:.35rem}
+.calc-checks{display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1rem;margin:.2rem 0 1rem;padding:.9rem;background:var(--ice-soft);border-radius:10px}
+.calc-check{display:flex;align-items:flex-start;gap:.55rem;color:var(--navy-ink);font-size:.84rem;line-height:1.4}
+.calc-check input{margin-top:.2rem;accent-color:var(--orange);flex:0 0 auto}
+.calc-child-count{max-width:360px}
+.calc-investments{margin:1rem 0 1.1rem;padding:1rem;background:#f7f9fc;border:1px solid var(--line);border-radius:12px}
+.calc-investments h4{font-size:1rem;margin:0 0 .35rem;color:var(--navy-ink)}
+.calc-investments>p{font-size:.79rem;color:#718096;margin-bottom:.8rem}
+.calc-investment-total{border-top:1px solid var(--line);padding-top:.65rem;font-size:.86rem;color:var(--navy-ink)}
+.calc-investment-total strong{color:var(--orange);font-size:1rem}
+.calc-reset{display:block;width:100%;margin-top:.65rem;border:1px solid var(--line);color:var(--navy-ink);background:#fff}
+.calc-reset:hover{background:var(--ice-soft)}
+.calc-result{position:sticky;top:1.5rem}
+.calc-result-year{font-size:.82rem;color:#9bb0c9;margin-top:-.6rem}
+.calc-result-caption{font-size:.8rem;color:#9bb0c9;margin-top:.25rem}
+.calc-breakdown{margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.16)}
+.calc-breakdown h5{color:#fff;font-family:var(--head);margin-bottom:.7rem;font-size:.9rem}
+.calc-breakdown .cr{font-size:.82rem}
+.calc-breakdown small{color:#9bb0c9}
+.calc-credit-note{margin-top:.7rem;padding:.65rem .75rem;border-radius:8px;background:rgba(90,208,122,.12);color:#9fe3ae;font-size:.85rem}
+.calc-source{font-size:.72rem;color:#829bb6;margin-top:.5rem}
+.calc-source a{color:#bed6f0;text-decoration:underline}
+@media(max-width:860px){.calc-bd{grid-template-columns:1fr}.calc-result{position:static}}
+@media(max-width:580px){.calc-form-grid,.calc-checks{grid-template-columns:1fr}.calc-form{padding:1.1rem}}
+
 /* ---------- Footer ---------- */
 .site-footer{background:var(--navy-ink);color:#b9cce2;margin-top:0}
 .footer-grid{display:grid;grid-template-columns:1.35fr .8fr .8fr 1.1fr;gap:2.6rem;padding:74px 0 50px}

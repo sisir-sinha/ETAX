@@ -27,7 +27,7 @@ npm run seed:sql          # regenerate supabase/seed.sql from src/data/site.js
 # paste supabase/seed.sql into the SQL editor and run it
 ```
 
-The calculator content entry keeps the current illustrative values as defaults. An administrator should verify each threshold, bracket, rebate and minimum against current Bangladesh Finance Act / NBR guidance before publishing changes; this is an estimator, not tax advice.
+The homepage calculator accepts assessment year (2026–27 or 2027–28), taxpayer category, location, annual taxable income, net assets, AIT/TDS, first-return status, eligible disabled dependants, qualifying investment and life-insurance details. It calculates progressive slab tax, investment rebate, minimum tax, surcharge and remaining payable / excess credit. The All Content calculator entry controls categories, thresholds, brackets, year-specific rebate rates and caps, minimum tax values, surcharge thresholds and the disclaimer. Current defaults are based on the linked Bangladesh taxation calculator and its summarized schedules; an administrator should verify every value against the Finance Act and current NBR guidance before publishing. This is an estimate, not tax advice or a substitute for a filed return.
 
 ## 2. Create the first staff user
 

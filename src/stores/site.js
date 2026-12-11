@@ -29,7 +29,7 @@ export const stats = reactive(clone(defaults.stats));
 export const testimonials = reactive(clone(defaults.testimonials));
 export const steps = reactive(clone(defaults.steps));
 export const offices = reactive(clone(defaults.offices));
-export const partners = reactive([...defaults.partners]);
+export const partners = reactive(clone(defaults.partners));
 
 export const loaded = ref(false);
 export const loading = ref(false);
@@ -95,7 +95,9 @@ export async function loadSiteContent({ force = false } = {}) {
         // These are singleton-style settings edited through All Content.
         Object.assign(settings, items[0] || {});
       } else if (key === "partners") {
-        replace(partners, items.map((p) => p.src || p.img || p.url).filter(Boolean));
+        replace(partners, items
+          .map((client) => ({ ...client, image: client.image || client.clientImage || "" }))
+          .filter((client) => client.name && client.image && client.description));
       } else if (["heroSlides", "features", "services", "projects", "posts", "team", "stats", "testimonials", "steps", "offices"].includes(key)) {
         // Preserve array order from sort_order.
         replace({ heroSlides, features, services, projects, posts, team, stats, testimonials, steps, offices }[key], items);

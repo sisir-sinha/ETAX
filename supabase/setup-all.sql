@@ -668,12 +668,12 @@ values
   ('stats', 'tax-vat-returns-filed-2', 'Tax & VAT returns filed', $json${"icon":"fa-solid fa-file-circle-check","value":4800,"suffix":"+","label":"Tax & VAT returns filed"}$json$::jsonb, 1, 'published'),
   ('stats', 'experts-are-working-3', 'Experts are working', $json${"icon":"fa-solid fa-user-tie","value":32,"suffix":"","label":"Experts are working"}$json$::jsonb, 2, 'published'),
   ('stats', 'years-of-operation-4', 'Years of operation', $json${"icon":"fa-solid fa-award","value":25,"suffix":"","label":"Years of operation"}$json$::jsonb, 3, 'published'),
-  ('partners', 'partner-1-1', 'Partner 1', $json${"name":"Partner 1","src":"/images/logo1.png"}$json$::jsonb, 0, 'published'),
-  ('partners', 'partner-2-2', 'Partner 2', $json${"name":"Partner 2","src":"/images/logo2.png"}$json$::jsonb, 1, 'published'),
-  ('partners', 'partner-3-3', 'Partner 3', $json${"name":"Partner 3","src":"/images/logo3.png"}$json$::jsonb, 2, 'published'),
-  ('partners', 'partner-4-4', 'Partner 4', $json${"name":"Partner 4","src":"/images/logo4.png"}$json$::jsonb, 3, 'published'),
-  ('partners', 'partner-5-5', 'Partner 5', $json${"name":"Partner 5","src":"/images/logo5.png"}$json$::jsonb, 4, 'published'),
-  ('partners', 'partner-6-6', 'Partner 6', $json${"name":"Partner 6","src":"/images/logo2.png"}$json$::jsonb, 5, 'published')
+  ('partners', 'engr-mahmudul-hasan-mahmudul-hasan-1', 'Engr. Mahmudul Hasan Mahmudul Hasan', $json${"name":"Engr. Mahmudul Hasan Mahmudul Hasan","role":"Managing Director, knitwear exporter — Gazipur","description":"ETAX recovered VAT rebate that had been stuck for three years. Their Mushak discipline changed how our factory accounts work. I recommend them to e…","image":"/images/avatar1.png"}$json$::jsonb, 0, 'published'),
+  ('partners', 'sharmin-rahman-2', 'Sharmin Rahman', $json${"name":"Sharmin Rahman","role":"Founder, fintech startup — Dhaka","description":"Company formed, foreign investment processed and first audit signed without me visiting a single government office. As a founder, that time back wa…","image":"/images/avatar2.png"}$json$::jsonb, 1, 'published'),
+  ('partners', 'col-retd-syed-nazmul-islam-3', 'Col. (Retd.) Syed Nazmul Islam', $json${"name":"Col. (Retd.) Syed Nazmul Islam","role":"Restaurant chain owner","description":"Nine outlets, one BIN, zero fines since 2025. Earlier we paid penalties almost every quarter. Their monthly routine simply works.","image":"/images/avatar3.png"}$json$::jsonb, 2, 'published'),
+  ('partners', 'dr-rezwana-karim-4', 'Dr. Rezwana Karim', $json${"name":"Dr. Rezwana Karim","role":"Consultant physician","description":"They regularised four years of my personal returns and answered the assessment notice so well I never had to appear. Polite, precise, and they expl…","image":"/images/avatar4.png"}$json$::jsonb, 3, 'published'),
+  ('partners', 'mr-david-lee-5', 'Mr. David Lee', $json${"name":"Mr. David Lee","role":"Country Manager, trading company — Korea","description":"Reliable English reporting, correct TDS every month, and our HQ auditors in Seoul accepted their packs without a single query. Rare in this market.","image":"/images/avatar5.png"}$json$::jsonb, 4, 'published'),
+  ('partners', 'ms-halima-khatun-6', 'Ms. Halima Khatun', $json${"name":"Ms. Halima Khatun","role":"Executive Director, development NGO","description":"Multi-donor audit delivered early, in perfect NGOAB format, across four districts. Our donors renewed funding partly on the strength of that financ…","image":"/images/avatar6.png"}$json$::jsonb, 5, 'published')
 on conflict (collection, slug) do update
   set data = excluded.data,
       title = excluded.title,

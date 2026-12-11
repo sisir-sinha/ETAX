@@ -10,22 +10,29 @@ const modules = [Autoplay];
 </script>
 
 <template>
-  <section class="section" style="padding: 52px 0 64px">
+  <section class="section client-trust-section" style="padding: 52px 0 64px">
     <div class="container">
-      <p style="text-align: center" class="eyebrow">{{ site.trustedTitle || 'Trusted by growing companies in Bangladesh' }}</p>
-      <div style="margin-top: 2rem" :data-aos="fromLeft ? 'fade-right' : undefined">
+      <p class="eyebrow client-trust-heading">{{ site.trustedTitle || 'Trusted by growing companies in Bangladesh' }}</p>
+      <div class="client-trust-track" :data-aos="fromLeft ? 'fade-right' : undefined">
         <Swiper
           class="partners-swiper"
           :modules="modules"
-          :slides-per-view="2"
-          :space-between="30"
-          :loop="true"
+          :slides-per-view="1.08"
+          :space-between="16"
+          :loop="partners.length > 3"
           :speed="700"
-          :autoplay="{ delay: 2200, disableOnInteraction: false }"
-          :breakpoints="{ 640: { slidesPerView: 3 }, 1000: { slidesPerView: 5 } }"
+          :autoplay="partners.length > 1 ? { delay: 3200, disableOnInteraction: false } : false"
+          :breakpoints="{ 640: { slidesPerView: 2, spaceBetween: 20 }, 1000: { slidesPerView: 3, spaceBetween: 24 } }"
         >
-          <SwiperSlide v-for="(p, i) in partners" :key="i">
-            <img :src="p" alt="Client logo" loading="lazy" />
+          <SwiperSlide v-for="(client, i) in partners" :key="client.slug || client.name || i">
+            <article class="client-card">
+              <img :src="client.image" :alt="client.name" loading="lazy" />
+              <div class="client-card-copy">
+                <h3>{{ client.name }}</h3>
+                <p v-if="client.role" class="client-card-role">{{ client.role }}</p>
+                <p class="client-card-description">{{ client.description }}</p>
+              </div>
+            </article>
           </SwiperSlide>
         </Swiper>
       </div>

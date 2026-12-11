@@ -54,7 +54,7 @@ supabase/seed.sql       # generated starting content
 
 | Route                | Page                                                              |
 | -------------------- | ----------------------------------------------------------------- |
-| `/`                  | Home — hero slider, features, mission, services, counters, filters, calculator, testimonials, call-back, news, partners |
+| `/`                  | Home — hero slider, features, mission, services, counters, filters, calculator, testimonials, call-back, news, and trusted client cards |
 | `/about`             | Story, mission / values / motto, 25-year stats, leadership        |
 | `/services`          | Services grid + FAQ                                               |
 | `/service/:slug`     | Service detail: deliverables, performance bars, FAQ               |
@@ -77,7 +77,7 @@ npm run preview    # serve the production build
 ## Admin dashboard
 
 Everything on the public site — hero slides, features, services, case studies,
-posts, team, testimonials, stats, steps, offices, partners and the site
+posts, team, testimonials, stats, steps, offices, trusted client cards and the site
 settings (phone, e-mail, address, opening hours, social links) — is stored in
 Supabase and edited from the dashboard at **`/dashboard`**. Nothing is
 hard-coded in the templates; `src/data/site.js` is only the seed / offline

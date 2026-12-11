@@ -244,13 +244,18 @@ export const schemas = {
   },
 
   partners: {
-    label: "Partner logos",
-    singular: "Partner",
+    label: "Trusted clients",
+    singular: "Client card",
     icon: "fa-solid fa-handshake",
-    description: "Logos in the partners marquee.",
+    description: "Manage the photo, client name, role and short description shown under Trusted by growing companies in Bangladesh.",
     slugFrom: "name",
     titleFrom: "name",
-    fields: [F("name", "Name", "text"), F("src", "Logo", "image", { full: true })],
+    fields: [
+      F("name", "Client name", "text"),
+      F("role", "Role / organization (optional)", "text", { full: true }),
+      F("image", "Client image", "image", { full: true }),
+      F("description", "Short description", "textarea", { full: true, rows: 3 }),
+    ],
   },
 };
 

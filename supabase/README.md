@@ -1,6 +1,6 @@
 # ETAX CMS — Supabase setup
 
-Homepage content is managed in **Dashboard → Content** (hero slides, What do we do?, calculator rules, services, stats, testimonials, partner logos and Latest News cards) and **Dashboard → Site settings** (section visibility, navigation links, footer and business details). The public site works without a backend (it falls back to `src/data/site.js`).
+Homepage content is managed in **Dashboard → Content** (hero slides, What do we do?, calculator rules, services, stats, testimonials, trusted client cards and Latest News cards) and **Dashboard → Site settings** (section visibility, navigation links, footer and business details). The public site works without a backend (it falls back to `src/data/site.js`).
 To switch on the live CMS — editable content, leads, media and analytics —
 run the SQL below once in the supplied Supabase project.
 

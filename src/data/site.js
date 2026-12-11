@@ -748,9 +748,14 @@ export const testimonials = [
   },
 ];
 
-export const partners = ["logo1.png", "logo2.png", "logo3.png", "logo4.png", "logo5.png", "logo2.png"].map(
-  (f) => IMG + f
-);
+// Reuse existing client testimonial portraits and copy for the trust-card strip.
+// Each client card can be edited independently in Dashboard → Content → Trusted clients.
+export const partners = testimonials.map((item) => ({
+  name: item.name,
+  role: item.role,
+  description: item.text.length > 150 ? `${item.text.slice(0, 147).trimEnd()}…` : item.text,
+  image: item.img,
+}));
 
 export const steps = [
   {
@@ -854,7 +859,7 @@ export const collections = {
   steps: { label: "Process steps", slugField: "title", items: steps },
   offices: { label: "Offices", slugField: "title", items: offices },
   stats: { label: "Statistics", slugField: "label", items: stats },
-  partners: { label: "Partner logos", slugField: "name", items: partners.map((src, i) => ({ name: `Partner ${i + 1}`, src })) },
+  partners: { label: "Trusted clients", slugField: "name", items: partners },
 };
 
 export const defaultCategories = projectCategories;

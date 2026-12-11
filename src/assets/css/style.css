@@ -281,9 +281,18 @@ h1,h2,h3,h4,h5{font-family:var(--head);color:var(--navy-ink);line-height:1.2;fon
 .empty-state{text-align:center;padding:3rem 1rem;border:1.5px dashed var(--line);border-radius:var(--radius)}
 .empty-state i{font-size:2.2rem;color:var(--navy);opacity:.35}
 
-/* ---------- Partners ---------- */
-.partners-swiper img{height:58px;width:auto;margin:auto;object-fit:contain;filter:grayscale(1);opacity:.55;transition:.3s}
-.partners-swiper img:hover{filter:none;opacity:1}
+/* ---------- Trusted client cards ---------- */
+.client-trust-heading{text-align:center}
+.client-trust-track{margin-top:2rem}
+.partners-swiper .swiper-slide{height:auto}
+.client-card{height:100%;min-height:210px;display:flex;gap:1rem;align-items:flex-start;padding:1.25rem;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s}
+.client-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.partners-swiper .client-card img{width:76px;height:76px;flex:0 0 76px;margin:0;object-fit:cover;object-position:center;border-radius:50%;filter:none;opacity:1;background:var(--ice)}
+.client-card-copy{min-width:0}
+.client-card h3{font-family:var(--head);font-size:1rem;line-height:1.35;margin:.1rem 0 .25rem;color:var(--navy-ink)}
+.client-card-role{font-size:.78rem;font-weight:700;color:var(--orange);margin:0 0 .45rem}
+.client-card-description{font-size:.84rem;line-height:1.55;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:480px){.client-card{min-height:0;padding:1rem;gap:.8rem}.partners-swiper .client-card img{width:60px;height:60px;flex-basis:60px}}
 
 /* ---------- Page header (inner pages) ---------- */
 .page-header{position:relative;padding:104px 0 88px;color:#fff;background:var(--navy-ink);overflow:hidden}

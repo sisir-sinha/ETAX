@@ -5,6 +5,9 @@
 -- everything you run), so this file is in two parts. Run PART A first, read the
 -- output, then run PART B.
 --
+-- If you have not created the account at all yet, use create-admin-user.sql
+-- instead — this file assumes the row in auth.users already exists.
+--
 -- Usual causes, in order of likelihood:
 --   1. The account was created by create-admin-user.sql while the
 --      'CHANGE-ME-before-running' placeholder was still in it.

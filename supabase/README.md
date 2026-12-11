@@ -131,8 +131,16 @@ SQL editor. Change the two variables at the top first:
 
 ```sql
 v_email    text := 'iadmin@etax.com.bd';
-v_password text := 'change-me';
+v_password text := '';        -- required: fill this in or the script refuses to run
 ```
+
+The password default is **empty on purpose**. An earlier version defaulted to a
+sentinel string such as `'CHANGE-ME'`, and because that literal also appeared in
+the guard check, any find-and-replace could leave it in place as the real
+password — producing an account that exists, looks perfect in the Users list and
+in `profiles`, but cannot sign in. The script now raises
+`Set v_password near the top of this script…` instead, so that failure mode is
+impossible.
 
 It will:
 

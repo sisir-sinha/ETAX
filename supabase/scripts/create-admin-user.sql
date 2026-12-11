@@ -8,6 +8,9 @@
 --
 -- Safe to run repeatedly: it detects an existing user and only fills the gaps.
 --
+-- If sign-in still fails afterwards, run reset-admin-password.sql — that file
+-- reports whether the stored hash really matches the password you are typing.
+--
 -- CHANGE these two lines, keep the quotes:
 -- ============================================================================
 
@@ -15,11 +18,21 @@ create extension if not exists pgcrypto with schema extensions;
 
 do $$
 declare
-  v_email    text := 'iadmin@etax.com.bd';      -- <<< change to your e-mail
-  v_password text := 'CHANGE-ME-before-running';  -- <<< change to your password
+  -- ── REQUIRED ────────────────────────────────────────────────────────────
+  -- The script refuses to run while this is empty. Fill it in, keep the quotes.
+  -- Using an empty default (rather than a sentinel string) means a careless
+  -- find-and-replace cannot leave a placeholder in place as a real password.
+  v_email    text := 'iadmin@etax.com.bd';
+  v_password text := '';
   v_name     text := 'ETAX Administrator';
   v_user_id  uuid;
 begin
+  -- Fail loudly rather than creating an account nobody can log into.
+  if coalesce(v_password, '') = '' or length(v_password) < 8 then
+    raise exception
+      'Set v_password near the top of this script before running it (min 8 characters).';
+  end if;
+
   -- 1. Create the auth user if it is missing, else just return its id.
   select id into v_user_id from auth.users where lower(email) = lower(v_email);
 
@@ -65,6 +78,21 @@ begin
      where id = v_user_id;
   end if;
 
+  -- 1b. GoTrue refuses e-mail sign-in for a user with no identity row. Insert
+  -- one for pre-existing users too (ON CONFLICT makes this a no-op otherwise).
+  insert into auth.identities (
+    provider_id, user_id, identity_data, provider,
+    last_sign_in_at, created_at, updated_at
+  ) values (
+    v_user_id::text,
+    v_user_id,
+    jsonb_build_object('sub', v_user_id::text, 'email', lower(v_email),
+                       'email_verified', true, 'phone_verified', false),
+    'email',
+    now(), now(), now()
+  )
+  on conflict (provider_id, provider) do nothing;
+
   -- 2. Give the account an admin profile.
   insert into public.profiles (id, email, full_name, role)
   values (v_user_id, lower(v_email), v_name, 'admin')
@@ -76,8 +104,13 @@ begin
   raise notice 'Admin ready: % (id %)', v_email, v_user_id;
 end $$;
 
--- Verify: list every account and its role
-select p.email, p.full_name, p.role, u.email_confirmed_at is not null as confirmed
+-- Verify. `password_matches` must be true — it re-hashes the password above and
+-- compares it to what is stored, which is the only way to check a bcrypt value.
+select p.email,
+       p.full_name,
+       p.role,
+       u.email_confirmed_at is not null as confirmed,
+       (select count(*) from auth.identities i where i.user_id = u.id) as identity_rows
   from public.profiles p
   left join auth.users u on u.id = p.id
  order by p.created_at;

@@ -611,9 +611,11 @@ grant execute on function public.set_user_role(text, text) to authenticated;
 
 insert into public.content (collection, slug, title, data, sort_order, status)
 values
-  ('heroSlides', 'tax-financial-consulting-for-your-business-1', 'Tax & Financial Consulting For Your Business', $json${"img":"/images/slide-home1.jpg","person":"/images/man-slide.png","eyebrow":"We're ETAX","title":"Tax & Financial Consulting For Your Business","highlight":"Business","text":"From e-TIN to annual audit — we keep your company fully compliant with NBR, RJSC and Bangladesh Bank while you focus on growth."}$json$::jsonb, 0, 'published'),
-  ('heroSlides', 'finance-focus-road-to-success-2', 'Finance Focus, Road To Success', $json${"img":"/images/slide-home2.jpg","person":"/images/woman-slide.png","eyebrow":"We're ETAX","title":"Finance Focus, Road To Success","highlight":"Success","text":"Monthly VAT returns, withholding tax, payroll and bookkeeping handled by chartered accountants and income-tax practitioners."}$json$::jsonb, 1, 'published'),
-  ('heroSlides', 'we-help-you-to-grow-your-business-3', 'We Help You To Grow Your Business', $json${"img":"/images/bg-home1.jpg","person":"/images/man-slide.png","eyebrow":"We're ETAX","title":"We Help You To Grow Your Business","highlight":"Business","text":"Starting a company? We handle RJSC incorporation, trade licence, BIN and bank account — end to end, in days not months."}$json$::jsonb, 2, 'published'),
+  ('heroSlides', 'tax-financial-consulting-for-your-business-1', 'Tax & Financial Consulting For Your Business', $json${"img":"/images/slide-home1.jpg","person":"/images/man-slide.png","eyebrow":"We're ETAX","title":"Tax & Financial Consulting For Your Business","highlight":"Business","text":"From e-TIN to annual audit — we keep your company fully compliant with NBR, RJSC and Bangladesh Bank while you focus on growth.","ctaText":"Get Quote","secondaryText":"Our Services","secondaryPath":"/services"}$json$::jsonb, 0, 'published'),
+  ('heroSlides', 'finance-focus-road-to-success-2', 'Finance Focus, Road To Success', $json${"img":"/images/slide-home2.jpg","person":"/images/woman-slide.png","eyebrow":"We're ETAX","title":"Finance Focus, Road To Success","highlight":"Success","text":"Monthly VAT returns, withholding tax, payroll and bookkeeping handled by chartered accountants and income-tax practitioners.","ctaText":"Get Quote","secondaryText":"Our Services","secondaryPath":"/services"}$json$::jsonb, 1, 'published'),
+  ('heroSlides', 'we-help-you-to-grow-your-business-3', 'We Help You To Grow Your Business', $json${"img":"/images/bg-home1.jpg","person":"/images/man-slide.png","eyebrow":"We're ETAX","title":"We Help You To Grow Your Business","highlight":"Business","text":"Starting a company? We handle RJSC incorporation, trade licence, BIN and bank account — end to end, in days not months.","ctaText":"Get Quote","secondaryText":"Our Services","secondaryPath":"/services"}$json$::jsonb, 2, 'published'),
+  ('homeIntro', 'what-do-we-do', 'Our Mission, Values and Motto', $json${"slug":"what-do-we-do","title":"Our Mission, Values and Motto","whatDoEyebrow":"What do we do?","whatDoTitle":"Our Mission, Values and Motto","whatDoMotto":"File right. Pay right. Sleep well.","whatDoText":"Since 2001, ETAX has stood between Bangladeshi businesses and the anxiety of tax, VAT and audit season. Our chartered accountants and income-tax practitioners translate NBR circulars into plain decisions — so a notice from the tax office becomes a routine letter, not a crisis.","whatDoImage":"/images/about1.jpg","whatDoImageSecondary":"/images/about2.jpg","whatDoExperience":"25+","whatDoExperienceLabel":"YEARS OF EXPERIENCE","whatDoPoints":["Every return reviewed by a senior before filing","Fixed-fee retainers — no surprise bills","One compliance calendar for TIN, VAT, RJSC & licences","Bangla-first explanations, English reporting for HQ"],"whatDoButton":"About Us","whatDoButtonPath":"/about"}$json$::jsonb, 0, 'published'),
+  ('taxCalculator', 'personal-income-tax', 'Personal Income Tax Calculator', $json${"slug":"personal-income-tax","title":"Personal Income Tax Calculator","taxCategories":[{"label":"General","exemption":350000},{"label":"Woman / Senior citizen 65+","exemption":400000},{"label":"Third gender / Person with disability","exemption":475000},{"label":"Gazetted freedom fighter","exemption":500000}],"taxBrackets":[{"label":"Next slab","limit":100000,"rate":5},{"label":"Next slab","limit":300000,"rate":10},{"label":"Next slab","limit":400000,"rate":15},{"label":"Next slab","limit":500000,"rate":20},{"label":"Remaining balance","limit":0,"rate":25}],"taxRebateInvestmentRate":15,"taxRebateIncomeRate":3,"taxRebateCap":1000000,"taxMinimumDhaka":5000,"taxCalculatorNote":"Illustrative slabs only. Tax rules change with each Finance Act and minimum tax may apply — book a free consultation for an exact computation."}$json$::jsonb, 0, 'published'),
   ('features', 'quality-services-1', 'Quality Services', $json${"icon":"fa-solid fa-gem","title":"Quality Services","text":"Work reviewed by FCA partners before it ever reaches the tax office."}$json$::jsonb, 0, 'published'),
   ('features', 'valuable-ideas-2', 'Valuable Ideas', $json${"icon":"fa-solid fa-lightbulb","title":"Valuable Ideas","text":"Legal tax planning that saves money — never shortcuts that create risk."}$json$::jsonb, 1, 'published'),
   ('features', 'budget-friendly-3', 'Budget Friendly', $json${"icon":"fa-solid fa-wallet","title":"Budget Friendly","text":"Fixed monthly retainers from ৳5,000. No surprise bills, ever."}$json$::jsonb, 2, 'published'),
@@ -678,7 +680,7 @@ on conflict (collection, slug) do update
       sort_order = excluded.sort_order;
 
 insert into public.site_settings (id, data)
-values (1, $json${"name":"ETAX","phone":"+880 1711-123456","email":"info@etax.com.bd","address":"House 12, Road 5, DOHS Baridhara, Dhaka 1212, Bangladesh"}$json$::jsonb)
+values (1, $json${"name":"ETAX","phone":"+880 1711-123456","email":"info@etax.com.bd","address":"House 12, Road 5, DOHS Baridhara, Dhaka 1212, Bangladesh","locationText":"DOHS Baridhara, Dhaka 1212, Bangladesh","hourNote":"Sat – Thu: 9.00 am – 6.00 pm","facebook":"","linkedin":"","twitter":"","youtube":"","homeSections":[{"key":"hero","label":"Hero carousel","enabled":true},{"key":"features","label":"Feature cards","enabled":true},{"key":"whatWeDo","label":"What do we do?","enabled":true},{"key":"services","label":"Our Services","enabled":true},{"key":"stats","label":"Statistics band","enabled":true},{"key":"projects","label":"Case studies","enabled":true},{"key":"steps","label":"How it works","enabled":true},{"key":"calculator","label":"Tax calculator","enabled":true},{"key":"testimonials","label":"Testimonials","enabled":true},{"key":"callback","label":"Callback form","enabled":true},{"key":"news","label":"Latest news","enabled":true},{"key":"partners","label":"Trusted companies","enabled":true}],"menuItems":[{"key":"home","label":"Home","path":"/","enabled":true},{"key":"about","label":"About Us","path":"/about","enabled":true},{"key":"services","label":"Services","path":"/services","enabled":true},{"key":"projects","label":"Case Studies","path":"/projects","enabled":true},{"key":"team","label":"Our Team","path":"/team","enabled":true},{"key":"blog","label":"News","path":"/blog","enabled":true},{"key":"contact","label":"Contact","path":"/contact","enabled":true}],"whatDoEyebrow":"What do we do?","whatDoTitle":"Our Mission, Values and Motto","whatDoMotto":"File right. Pay right. Sleep well.","whatDoText":"Since 2001, ETAX has stood between Bangladeshi businesses and the anxiety of tax, VAT and audit season. Our chartered accountants and income-tax practitioners translate NBR circulars into plain decisions — so a notice from the tax office becomes a routine letter, not a crisis.","whatDoImage":"/images/about1.jpg","whatDoImageSecondary":"/images/about2.jpg","whatDoExperience":"25+","whatDoExperienceLabel":"YEARS OF EXPERIENCE","whatDoPoints":["Every return reviewed by a senior before filing","Fixed-fee retainers — no surprise bills","One compliance calendar for TIN, VAT, RJSC & licences","Bangla-first explanations, English reporting for HQ"],"whatDoButton":"About Us","whatDoButtonPath":"/about","servicesEyebrow":"Our Services","servicesTitle":"What We Bring To You","servicesText":"Six practices, one promise: your compliance handled end-to-end by named professionals.","statsTitle":"","testimonialsTitle":"What Our Clients Say?","testimonialsText":"Real words from factory owners, founders, doctors and NGOs who trust ETAX with their compliance.","newsEyebrow":"Latest News","newsTitle":"Our Latest News","newsText":"NBR updates and practical guides, written by the consultants who file for you.","newsCount":3,"trustedTitle":"Trusted by growing companies in Bangladesh","heroAutoplay":true,"heroInterval":6,"heroShowControls":true,"footerVisible":true,"footerAbout":"Dhaka Based firm of chartered accountants, income-tax practitioners and VAT consultants — helping Bangladeshi businesses file right, pay right and grow with confidence since 2001.","footerServicesTitle":"Services","footerCompanyTitle":"Company","footerSubscribeTitle":"Subscribe","footerSubscribeText":"NBR circulars, tax deadlines and finance tips — once a month, no spam.","footerAddress":"House 12, Road 5, DOHS Baridhara, Dhaka 1212","footerCopyright":"ETAX Consultants Ltd. All rights reserved.","footerCompanyLinks":[{"label":"About Us","path":"/about","enabled":true},{"label":"Our Team","path":"/team","enabled":true},{"label":"Case Studies","path":"/projects","enabled":true},{"label":"Latest News","path":"/blog","enabled":true},{"label":"Contact Us","path":"/contact","enabled":true},{"label":"Request a Call Back","path":"/contact","enabled":true}],"footerLegalLinks":[{"label":"Privacy Policy","path":"/about","enabled":true},{"label":"Terms of Service","path":"/about","enabled":true}],"taxCategories":[{"label":"General","exemption":350000},{"label":"Woman / Senior citizen 65+","exemption":400000},{"label":"Third gender / Person with disability","exemption":475000},{"label":"Gazetted freedom fighter","exemption":500000}],"taxBrackets":[{"label":"Next slab","limit":100000,"rate":5},{"label":"Next slab","limit":300000,"rate":10},{"label":"Next slab","limit":400000,"rate":15},{"label":"Next slab","limit":500000,"rate":20},{"label":"Remaining balance","limit":0,"rate":25}],"taxRebateInvestmentRate":15,"taxRebateIncomeRate":3,"taxRebateCap":1000000,"taxMinimumDhaka":5000,"taxCalculatorNote":"Illustrative slabs only. Tax rules change with each Finance Act and minimum tax may apply — book a free consultation for an exact computation."}$json$::jsonb)
 on conflict (id) do update set data = public.site_settings.data || excluded.data;
 
 -- >>> supabase/migrations/0004_homepage_controls.sql
@@ -791,6 +793,75 @@ values (
 on conflict (id) do update
   set data = excluded.data || public.site_settings.data,
       updated_at = now();
+
+-- >>> supabase/migrations/0005_content_editor_controls.sql
+-- ============================================================================
+-- ETAX CMS — bring homepage intro and tax calculator into All Content
+--
+-- Uses the existing generic content table. On an existing site, initialize the
+-- new editor rows from site_settings so current copy and calculator values are
+-- preserved. On a fresh install, seed.sql may already have inserted them.
+-- ============================================================================
+
+insert into public.site_settings (id, data)
+values (1, '{}'::jsonb)
+on conflict (id) do nothing;
+
+update public.site_settings
+   set data = coalesce(data, '{}'::jsonb) || jsonb_build_object(
+         'managedCollections',
+         '["heroSlides","features","services","projects","posts","team","testimonials","steps","offices","stats","partners","homeIntro","taxCalculator"]'::jsonb
+       ),
+       updated_at = now()
+ where id = 1;
+
+insert into public.content (collection, slug, title, data, sort_order, status)
+select
+  'homeIntro',
+  'what-do-we-do',
+  coalesce(data ->> 'whatDoTitle', 'Our Mission, Values and Motto'),
+  jsonb_build_object(
+    'slug', 'what-do-we-do',
+    'title', coalesce(data ->> 'whatDoTitle', 'Our Mission, Values and Motto'),
+    'whatDoEyebrow', coalesce(data -> 'whatDoEyebrow', to_jsonb('What do we do?'::text)),
+    'whatDoTitle', coalesce(data -> 'whatDoTitle', to_jsonb('Our Mission, Values and Motto'::text)),
+    'whatDoMotto', coalesce(data -> 'whatDoMotto', to_jsonb('File right. Pay right. Sleep well.'::text)),
+    'whatDoText', coalesce(data -> 'whatDoText', to_jsonb('Since 2001, ETAX has stood between Bangladeshi businesses and the anxiety of tax, VAT and audit season. Our chartered accountants and income-tax practitioners translate NBR circulars into plain decisions — so a notice from the tax office becomes a routine letter, not a crisis.'::text)),
+    'whatDoImage', coalesce(data -> 'whatDoImage', to_jsonb('/images/about1.jpg'::text)),
+    'whatDoImageSecondary', coalesce(data -> 'whatDoImageSecondary', to_jsonb('/images/about2.jpg'::text)),
+    'whatDoExperience', coalesce(data -> 'whatDoExperience', to_jsonb('25+'::text)),
+    'whatDoExperienceLabel', coalesce(data -> 'whatDoExperienceLabel', to_jsonb('YEARS OF EXPERIENCE'::text)),
+    'whatDoPoints', coalesce(data -> 'whatDoPoints', '["Every return reviewed by a senior before filing","Fixed-fee retainers — no surprise bills","One compliance calendar for TIN, VAT, RJSC & licences","Bangla-first explanations, English reporting for HQ"]'::jsonb),
+    'whatDoButton', coalesce(data -> 'whatDoButton', to_jsonb('About Us'::text)),
+    'whatDoButtonPath', coalesce(data -> 'whatDoButtonPath', to_jsonb('/about'::text))
+  ),
+  0,
+  'published'
+from public.site_settings
+where id = 1
+on conflict (collection, slug) do nothing;
+
+insert into public.content (collection, slug, title, data, sort_order, status)
+select
+  'taxCalculator',
+  'personal-income-tax',
+  'Personal Income Tax Calculator',
+  jsonb_build_object(
+    'slug', 'personal-income-tax',
+    'title', 'Personal Income Tax Calculator',
+    'taxCategories', coalesce(data -> 'taxCategories', '[{"label":"General","exemption":350000},{"label":"Woman / Senior citizen 65+","exemption":400000},{"label":"Third gender / Person with disability","exemption":475000},{"label":"Gazetted freedom fighter","exemption":500000}]'::jsonb),
+    'taxBrackets', coalesce(data -> 'taxBrackets', '[{"label":"Next slab","limit":100000,"rate":5},{"label":"Next slab","limit":300000,"rate":10},{"label":"Next slab","limit":400000,"rate":15},{"label":"Next slab","limit":500000,"rate":20},{"label":"Remaining balance","limit":0,"rate":25}]'::jsonb),
+    'taxRebateInvestmentRate', coalesce(data -> 'taxRebateInvestmentRate', '15'::jsonb),
+    'taxRebateIncomeRate', coalesce(data -> 'taxRebateIncomeRate', '3'::jsonb),
+    'taxRebateCap', coalesce(data -> 'taxRebateCap', '1000000'::jsonb),
+    'taxMinimumDhaka', coalesce(data -> 'taxMinimumDhaka', '5000'::jsonb),
+    'taxCalculatorNote', coalesce(data -> 'taxCalculatorNote', to_jsonb('Illustrative slabs only. Tax rules change with each Finance Act and minimum tax may apply — book a free consultation for an exact computation.'::text))
+  ),
+  0,
+  'published'
+from public.site_settings
+where id = 1
+on conflict (collection, slug) do nothing;
 
 -- >>> supabase/migrations/0003_bootstrap_admin.sql
 -- ============================================================================

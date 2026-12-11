@@ -51,7 +51,7 @@ export const postCategories = computed(() => [...new Set(posts.map((p) => p.cat)
 
 /* Replace a reactive array's contents in place (keeps reactivity references). */
 const replace = (target, items) => {
-  if (!Array.isArray(items) || !items.length) return;
+  if (!Array.isArray(items)) return;
   target.splice(0, target.length, ...clone(items));
 };
 
@@ -81,24 +81,38 @@ export async function loadSiteContent({ force = false } = {}) {
 
     if (contentRes.error) throw contentRes.error;
 
-    const rows = contentRes.data || [];
-    if (rows.length) {
-      const grouped = {};
-      for (const row of rows) (grouped[row.collection] ||= []).push(rowToItem(row));
+    // Site settings provide the fallback copy/rules; published All Content
+    // entries override the corresponding section after settings are applied.
+    if (settingsRes.data?.data) Object.assign(settings, settingsRes.data.data);
 
-      for (const key of Object.keys(grouped)) {
-        const items = grouped[key];
-        if (key === "partners") {
-          replace(partners, items.map((p) => p.src || p.img || p.url).filter(Boolean));
-        } else if (["heroSlides", "features", "services", "projects", "posts", "team", "stats", "testimonials", "steps", "offices"].includes(key)) {
-          // preserve array order from sort_order
-          replace({ heroSlides, features, services, projects, posts, team, stats, testimonials, steps, offices }[key], items);
-        }
+    const rows = contentRes.data || [];
+    const grouped = {};
+    for (const row of rows) (grouped[row.collection] ||= []).push(rowToItem(row));
+
+    for (const key of Object.keys(grouped)) {
+      const items = grouped[key];
+      if (key === "homeIntro" || key === "taxCalculator") {
+        // These are singleton-style settings edited through All Content.
+        Object.assign(settings, items[0] || {});
+      } else if (key === "partners") {
+        replace(partners, items.map((p) => p.src || p.img || p.url).filter(Boolean));
+      } else if (["heroSlides", "features", "services", "projects", "posts", "team", "stats", "testimonials", "steps", "offices"].includes(key)) {
+        // Preserve array order from sort_order.
+        replace({ heroSlides, features, services, projects, posts, team, stats, testimonials, steps, offices }[key], items);
       }
-      source.value = "supabase";
     }
 
-    if (settingsRes.data?.data) Object.assign(settings, settingsRes.data.data);
+    // Public RLS returns only published rows. The marker is set by the CMS
+    // migration so intentionally drafting every item leaves the collection
+    // empty rather than silently resurrecting bundled defaults.
+    const managed = new Set(Array.isArray(settings.managedCollections) ? settings.managedCollections : []);
+    const arrayTargets = { heroSlides, features, services, projects, posts, team, stats, testimonials, steps, offices };
+    for (const [key, target] of Object.entries(arrayTargets)) {
+      if (managed.has(key) && !Object.hasOwn(grouped, key)) replace(target, []);
+    }
+    if (managed.has("partners") && !Object.hasOwn(grouped, "partners")) replace(partners, []);
+    source.value = "supabase";
+
     lastLoadedAt.value = new Date();
   } catch (err) {
     // Never block rendering on the CMS being unreachable.

@@ -785,6 +785,38 @@ export const offices = [
   },
 ];
 
+export const homeIntro = [
+  {
+    slug: "what-do-we-do",
+    title: site.whatDoTitle,
+    whatDoEyebrow: site.whatDoEyebrow,
+    whatDoTitle: site.whatDoTitle,
+    whatDoMotto: site.whatDoMotto,
+    whatDoText: site.whatDoText,
+    whatDoImage: site.whatDoImage,
+    whatDoImageSecondary: site.whatDoImageSecondary,
+    whatDoExperience: site.whatDoExperience,
+    whatDoExperienceLabel: site.whatDoExperienceLabel,
+    whatDoPoints: [...site.whatDoPoints],
+    whatDoButton: site.whatDoButton,
+    whatDoButtonPath: site.whatDoButtonPath,
+  },
+];
+
+export const taxCalculator = [
+  {
+    slug: "personal-income-tax",
+    title: "Personal Income Tax Calculator",
+    taxCategories: JSON.parse(JSON.stringify(site.taxCategories)),
+    taxBrackets: JSON.parse(JSON.stringify(site.taxBrackets)),
+    taxRebateInvestmentRate: site.taxRebateInvestmentRate,
+    taxRebateIncomeRate: site.taxRebateIncomeRate,
+    taxRebateCap: site.taxRebateCap,
+    taxMinimumDhaka: site.taxMinimumDhaka,
+    taxCalculatorNote: site.taxCalculatorNote,
+  },
+];
+
 export const projectCategories = ["All", "Tax", "VAT", "Audit", "Advisory"];
 
 /* ---------------- Collections exposed to the CMS ----------------
@@ -792,10 +824,12 @@ export const projectCategories = ["All", "Tax", "VAT", "Audit", "Advisory"];
    `title` the list label; the whole object is stored in `data`. */
 export const collections = {
   heroSlides: { label: "Hero slides", slugField: "eyebrow", items: heroSlides },
+  homeIntro: { label: "What do we do?", slugField: "slug", items: homeIntro },
+  taxCalculator: { label: "Income tax calculator", slugField: "slug", items: taxCalculator },
   features: { label: "Feature cards", slugField: "title", items: features },
   services: { label: "Services", slugField: "slug", items: services },
   projects: { label: "Case studies", slugField: "slug", items: projects },
-  posts: { label: "Articles", slugField: "slug", items: posts },
+  posts: { label: "Latest News", slugField: "slug", items: posts },
   team: { label: "Team members", slugField: "name", items: team },
   testimonials: { label: "Testimonials", slugField: "name", items: testimonials },
   steps: { label: "Process steps", slugField: "title", items: steps },

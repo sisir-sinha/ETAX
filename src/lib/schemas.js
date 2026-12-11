@@ -53,10 +53,10 @@ export const schemas = {
   },
 
   posts: {
-    label: "News & Articles",
-    singular: "News article",
+    label: "Latest News",
+    singular: "News card",
     icon: "fa-regular fa-newspaper",
-    description: "Publish or draft news and guides shown in Latest News, the blog, and individual article pages.",
+    description: "Add, edit, publish, draft, or reorder the news cards shown on the homepage and blog.",
     slugFrom: "title",
     titleFrom: "title",
     fields: [
@@ -121,6 +121,55 @@ export const schemas = {
       F("ctaText", "Primary button label", "text"),
       F("secondaryText", "Secondary button label", "text"),
       F("secondaryPath", "Secondary button path", "text"),
+    ],
+  },
+
+  homeIntro: {
+    label: "What do we do?",
+    singular: "Homepage intro",
+    icon: "fa-solid fa-bullseye",
+    description: "Edit the homepage What do we do? section text, images, checklist and button. Keep one published configuration active.",
+    slugFrom: "title",
+    titleFrom: "title",
+    fields: [
+      F("title", "Heading (also used as the record title)", "text", { full: true }),
+      F("slug", "Record key", "text", { hint: "Keep the existing key for this homepage section." }),
+      F("whatDoEyebrow", "Eyebrow", "text"),
+      F("whatDoMotto", "Highlighted motto", "text", { full: true }),
+      F("whatDoText", "Description", "textarea", { full: true, rows: 5 }),
+      F("whatDoPoints", "Checklist items", "list", { hint: "One item per line." }),
+      F("whatDoImage", "Main image", "image", { full: true }),
+      F("whatDoImageSecondary", "Secondary image", "image", { full: true }),
+      F("whatDoExperience", "Experience badge number", "text"),
+      F("whatDoExperienceLabel", "Experience badge label", "text"),
+      F("whatDoButton", "Button label", "text"),
+      F("whatDoButtonPath", "Button path", "text"),
+    ],
+  },
+
+  taxCalculator: {
+    label: "Income tax calculator",
+    singular: "Calculator setup",
+    icon: "fa-solid fa-calculator",
+    description: "Control income-tax categories, tax-free thresholds, tax slabs, rebate calculations and the disclaimer. Verify values against current NBR rules.",
+    slugFrom: "title",
+    titleFrom: "title",
+    fields: [
+      F("title", "Record title", "text", { full: true }),
+      F("slug", "Record key", "text", { hint: "Keep the existing key for the homepage calculator." }),
+      F("taxCategories", "Taxpayer categories and tax-free thresholds", "objects", {
+        itemFields: [F("label", "Category", "text"), F("exemption", "Tax-free threshold (BDT)", "number")],
+        hint: "Categories are displayed in the visitor's calculator selector.",
+      }),
+      F("taxBrackets", "Progressive tax slabs", "objects", {
+        itemFields: [F("label", "Slab label", "text"), F("limit", "Slab amount (BDT; 0 = remaining balance)", "number"), F("rate", "Tax rate (%)", "number")],
+        hint: "Slabs are applied in order above the selected tax-free threshold.",
+      }),
+      F("taxRebateInvestmentRate", "Investment rebate rate (%)", "number", { min: 0 }),
+      F("taxRebateIncomeRate", "Income-based rebate cap (%)", "number", { min: 0 }),
+      F("taxRebateCap", "Maximum rebate (BDT)", "number", { min: 0 }),
+      F("taxMinimumDhaka", "Minimum tax estimate (BDT)", "number", { min: 0 }),
+      F("taxCalculatorNote", "Disclaimer shown with result", "textarea", { full: true, rows: 3 }),
     ],
   },
 
@@ -234,22 +283,6 @@ export const settingsSchema = [
     ],
   },
   {
-    group: "Homepage — What do we do?",
-    fields: [
-      F("whatDoEyebrow", "Eyebrow", "text"),
-      F("whatDoTitle", "Heading", "text", { full: true }),
-      F("whatDoMotto", "Highlighted motto", "text", { full: true }),
-      F("whatDoText", "Description", "textarea", { full: true, rows: 5 }),
-      F("whatDoPoints", "Checklist items", "list", { hint: "One line per point." }),
-      F("whatDoImage", "Main image", "image", { full: true }),
-      F("whatDoImageSecondary", "Secondary image", "image", { full: true }),
-      F("whatDoExperience", "Experience badge number", "text"),
-      F("whatDoExperienceLabel", "Experience badge label", "text"),
-      F("whatDoButton", "Button label", "text"),
-      F("whatDoButtonPath", "Button path", "text"),
-    ],
-  },
-  {
     group: "Homepage — section headings",
     fields: [
       F("servicesEyebrow", "Services eyebrow", "text"),
@@ -262,24 +295,6 @@ export const settingsSchema = [
       F("newsText", "News description", "textarea", { full: true, rows: 3 }),
       F("newsCount", "News cards on home", "number", { min: 1, max: 12 }),
       F("trustedTitle", "Trusted companies heading", "text", { full: true }),
-    ],
-  },
-  {
-    group: "Personal income-tax calculator",
-    fields: [
-      F("taxCategories", "Taxpayer categories and tax-free thresholds", "objects", {
-        itemFields: [F("label", "Category", "text"), F("exemption", "Tax-free threshold (BDT)", "number")],
-        hint: "Edit these in line with the Finance Act and current NBR rules.",
-      }),
-      F("taxBrackets", "Progressive tax slabs", "objects", {
-        itemFields: [F("label", "Slab label", "text"), F("limit", "Slab amount (BDT; 0 = remaining balance)", "number"), F("rate", "Tax rate (%)", "number")],
-        hint: "Slabs are applied in order, above the selected tax-free threshold.",
-      }),
-      F("taxRebateInvestmentRate", "Investment rebate rate (%)", "number", { min: 0 }),
-      F("taxRebateIncomeRate", "Income-based rebate cap (%)", "number", { min: 0 }),
-      F("taxRebateCap", "Maximum rebate (BDT)", "number", { min: 0 }),
-      F("taxMinimumDhaka", "Minimum tax estimate (BDT)", "number", { min: 0 }),
-      F("taxCalculatorNote", "Disclaimer shown with result", "textarea", { full: true, rows: 3 }),
     ],
   },
   {

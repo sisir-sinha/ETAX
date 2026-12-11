@@ -1,63 +1,92 @@
 # ETAX — Tax, VAT & Financial Consulting (Bangladesh)
 
-A redesign of the **Consultax** financial-consulting template preserved in this
-repo (`templates.thememodern.com/consultax/`), rebuilt as a fast, responsive
-**Vanilla JS single-page app** and rebranded for **ETAX**, a Bangladeshi
-tax/VAT/audit consultancy.
+A **Vue 3 + Vite** single-page application for ETAX, a Dhaka-based
+tax / VAT / audit consultancy. It is a modern rebuild of the **Consultax**
+template preserved in this repo (`templates.thememodern.com/consultax/`),
+rebranded for the Bangladeshi market.
 
 ## Stack
 
-| Original (Consultax) | Redesign |
-|---|---|
-| jQuery + Bootstrap + Slick + Revolution Slider | **Vanilla JS** (no framework, no build step) |
-| Font Awesome 4 (local) | **Font Awesome 6 Pro** via CDN (`surajit-singha-sisir.github.io/FontAwesome-6-Pro`) |
-| Slick carousels | **Swiper 11** via CDN (hero, testimonials, partners, galleries) |
-| — | **AOS** scroll animations via CDN |
-| 17 static HTML files | One `index.html` shell; pages rendered by a History-API router (clean URLs — no `#`) from `assets/js/data.js` |
-| Jekyll GitHub Pages workflow | Static deploy workflow that publishes only the new site |
+| Original (Consultax)      | This build                                                  |
+| ------------------------- | ----------------------------------------------------------- |
+| jQuery + Bootstrap        | **Vue 3** (`<script setup>`, Composition API)                |
+| Revolution Slider, Slick  | **Swiper 11** (`swiper/vue` components)                      |
+| Isotope filters           | Reactive `computed` filtering                                |
+| CountTo / skill bars      | `IntersectionObserver` + `requestAnimationFrame`             |
+| Font Awesome 4 (local)    | **Font Awesome 6 Pro** via CDN                               |
+| 17 static HTML pages      | `vue-router` (history mode) — clean URLs, no `#`             |
+| Jekyll / GH Pages         | **Vite build → Vercel** (`vercel.json` SPA rewrite)          |
+
+## Structure
+
+```
+index.html              # Vite entry shell (fonts + FA CDN)
+vercel.json             # build config + SPA rewrite + cache headers
+src/
+  main.js               # app bootstrap
+  App.vue               # layout: header, <RouterView/>, footer, modals, toast
+  router/index.js       # routes + document titles
+  data/site.js          # ALL content: services, case studies, posts, team…
+  assets/css/style.css  # design system (palette, layout, components)
+  assets/css/app.css    # small Vue-specific adjustments
+  lib/utils.js          # validators, BDT formatter, AOS stagger helper
+  lib/leads.js          # form persistence (+ optional Supabase REST)
+  stores/ui.js          # tiny reactive store: modals, drawer, search, toast
+  components/           # header, footer, cards, forms, modals, calculator…
+  views/                # one component per route
+public/images/          # all artwork (copied from the original template)
+supabase/leads.sql      # optional table for live lead capture
+```
 
 ## Pages (clean URLs)
 
-| Route | Page |
-|---|---|
-| `/` | Home — hero slider, features, mission, services, counters, case-study filter, tax calculator, testimonials, call-back, news, partners |
-| `/about` | About — story, mission/values/motto, 25-year stats, leadership |
-| `/services` · `/service/:slug` | Services grid + detail (deliverables, performance bars, FAQ) |
-| `/projects` · `/project/:slug` | Case studies with category filter + detail (Swiper gallery, results, prev/next) |
-| `/blog` · `/post/:slug` | News with live search & category filter + article page with working comments (localStorage) |
-| `/team` | Team grid with profile modals + testimonials |
-| `/contact` | Offices (Dhaka, Chattogram, Sylhet), contact form, map, FAQ |
-
-## Functionality
-
-- Sticky header, mobile drawer with services accordion, full-screen live search
-- “Get a Quote” modal + call-back/contact/newsletter forms with validation
-  (leads saved to `localStorage` — wire `saveLead()` in `assets/js/app.js`
-  to your own API/CRM to receive them by email)
-- Personal income-tax calculator (slab estimator, BD taxpayer categories)
-- Animated counters & skill bars, FAQ accordions, video popup, back-to-top
-- Fully responsive (1100px / 860px / 580px breakpoints), keyboard-accessible
+| Route                | Page                                                              |
+| -------------------- | ----------------------------------------------------------------- |
+| `/`                  | Home — hero slider, features, mission, services, counters, filters, calculator, testimonials, call-back, news, partners |
+| `/about`             | Story, mission / values / motto, 25-year stats, leadership        |
+| `/services`          | Services grid + FAQ                                               |
+| `/service/:slug`     | Service detail: deliverables, performance bars, FAQ               |
+| `/projects`          | Case studies with category filter                                 |
+| `/project/:slug`     | Case study detail: gallery, results, client quote, prev/next      |
+| `/blog`              | News with live search + category filter                           |
+| `/post/:slug`        | Article + working comments (localStorage)                         |
+| `/team`              | Team grid with profile modals + testimonials                      |
+| `/contact`           | Offices (Dhaka, Chattogram, Sylhet), contact form, map, FAQ       |
 
 ## Run locally
 
 ```bash
-python3 server.py
-# open http://localhost:8000  — try http://localhost:8000/about too
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build → dist/
+npm run preview    # serve the production build
 ```
-
-`server.py` is a tiny SPA-fallback server: unknown paths are served
-`index.html` so clean URLs like `/about` survive a refresh locally.
-On GitHub Pages the same job is done by `404.html` + the redirect-restore
-script in `index.html` (old `#/…` bookmarks are auto-upgraded to clean URLs).
 
 ## Edit content
 
-All text, services, projects, posts, team and testimonials live in
-**`assets/js/data.js`** — edit there and every page updates. Images are in
-`assets/images/` (copied from the original template).
+Everything text/image-based lives in **`src/data/site.js`** — services,
+case studies, posts, team, testimonials, offices and stats. Images are in
+`public/images/` (referenced as `/images/…`).
+
+## Forms & leads
+
+Forms validate in the browser and store submissions in `localStorage`, so
+the static deploy works with no backend. To also capture leads in a real
+database, create the table in `supabase/leads.sql` and set two environment
+variables (locally in `.env`, on Vercel under *Project → Settings →
+Environment Variables*):
+
+```
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon key>
+```
+
+Submissions are then POSTed to `/rest/v1/leads` (row-level security allows
+anonymous inserts only — never reads).
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/static.yml`, which assembles
-`index.html`, `404.html`, `.nojekyll` and `assets/` into `_site` and deploys
-to GitHub Pages.
+`vercel.json` pins the Vite preset, `npm run build` and `dist/` output, and
+rewrites every path to `index.html` so history-mode URLs survive refreshes
+and deep links. Push to the production branch (or run `vercel --prod`) and
+Vercel builds and serves the site.

@@ -1,0 +1,29 @@
+/* ---------- Vue-specific additions on top of style.css ---------- */
+
+/* Router links inherit the anchor look of the original site */
+a.router-link-active { color: inherit; }
+
+/* Skip the preloader flash before Vue mounts */
+#preloader { opacity: 0; visibility: hidden; }
+#preloader:not(.done) { opacity: 1; visibility: visible; }
+
+/* Keep the fixed header from jumping when it becomes sticky */
+#mainbar.stuck { animation: slideDown 0.35s ease; }
+
+/* Buttons in forms */
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Team card is a link-like element; give keyboard focus a visible ring */
+.team-card:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Project cards became <a> elements — reset link decoration */
+a.project-card { display: block; color: inherit; }
+a.project-card:hover { transform: translateY(-4px); transition: transform 0.3s; }

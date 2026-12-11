@@ -151,3 +151,32 @@ the role instead of creating duplicates.
 > `role = admin`, and a second run leaves exactly 1 user / 1 identity / 1 profile.
 > The password round-trip itself (bcrypt verify) was checked separately, because
 > the test PostgreSQL here has no `pgcrypto` binary.
+
+
+## "Wrong e-mail or password" but the account is clearly there
+
+A common trap: the Users list or `select * from profiles` shows the account with
+`role = admin` and `confirmed = true`, yet sign-in fails. Two separate things are
+being confused:
+
+* `profiles` is just a table the app reads. It has **no** password column.
+* The password lives in `auth.users.encrypted_password` as a bcrypt hash. It
+  cannot be read back, only compared.
+
+So a "perfect" profile row proves nothing about the password. Run
+`supabase/scripts/reset-admin-password.sql`:
+
+1. **PART A** prints the account's state and answers one question —
+   `password_matches`: is the password you have been typing actually the stored
+   one? If it is `false`, that is your answer.
+2. **PART B** sets the hash to a password you choose, clears `banned_until`,
+   sets `email_confirmed_at`, and inserts the `auth.identities` row GoTrue needs
+   for e-mail sign-in. It then prints `password_matches` again.
+
+The most frequent cause of this in practice: `create-admin-user.sql` was run
+while the `'CHANGE-ME-before-running'` placeholder was still in it. The account
+gets created correctly; only the password is not what you expect.
+
+If you would rather not touch SQL, the Dashboard equivalent is
+**Authentication → Users → `⋯` → Reset password** — that button performs the
+same `encrypted_password` update.

@@ -16,7 +16,7 @@ create extension if not exists pgcrypto with schema extensions;
 do $$
 declare
   v_email    text := 'iadmin@etax.com.bd';      -- <<< change to your e-mail
-  v_password text := 'Qwertyuiop@4220';         -- <<< change to your password
+  v_password text := 'CHANGE-ME-before-running';  -- <<< change to your password
   v_name     text := 'ETAX Administrator';
   v_user_id  uuid;
 begin

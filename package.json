@@ -1,22 +1,29 @@
 {
   "name": "etax",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
-  "description": "ETAX — Tax, VAT & Financial Consulting (Bangladesh). Vue 3 SPA.",
+  "description": "ETAX \u2014 Tax, VAT & Financial Consulting (Bangladesh). Vue 3 SPA + secure CMS dashboard.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seed:sql": "node scripts/gen-seed-sql.mjs && node scripts/bundle-sql.mjs",
+    "sql:bundle": "node scripts/bundle-sql.mjs",
+    "smoke": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs",
+    "test": "npm run test:app",
+    "test:sql": "python3 supabase/tests/verify_sql.py",
+    "test:app": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.47.10",
     "aos": "^2.3.4",
     "swiper": "^11.2.10",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitejs/plugin-vue": "^5.2.4",
     "vite": "^6.0.7"
   }
 }

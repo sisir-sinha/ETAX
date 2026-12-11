@@ -3,7 +3,7 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import { Autoplay } from "swiper/modules";
 import "swiper/css";
 
-import { partners } from "../data/site";
+import { partners } from "../stores/site";
 
 defineProps({ fromLeft: { type: Boolean, default: false } });
 const modules = [Autoplay];

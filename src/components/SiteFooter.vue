@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { site, services } from "../data/site";
+import { site, services } from "../stores/site";
 import { saveLead } from "../lib/leads";
 import { isEmail } from "../lib/utils";
 import { showToast } from "../stores/ui";
@@ -13,7 +13,11 @@ async function subscribe() {
     showToast("Please enter a valid email to subscribe.", false);
     return;
   }
-  await saveLead("subscribers", { email: email.value });
+  const res = await saveLead("subscriber", { email: email.value });
+  if (!res.ok) {
+    showToast(res.errors?._ || "Could not subscribe right now.", false);
+    return;
+  }
   showToast("Subscribed! Tax deadlines will now find you before NBR does.");
   email.value = "";
 }

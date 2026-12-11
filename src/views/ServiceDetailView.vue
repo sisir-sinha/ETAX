@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
-import { services, site } from "../data/site";
+import { services, site } from "../stores/site";
 import { openQuote } from "../stores/ui";
 import PageHeader from "../components/PageHeader.vue";
 import SectionHead from "../components/SectionHead.vue";

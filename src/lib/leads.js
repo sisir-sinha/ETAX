@@ -1,74 +1,34 @@
 /* ============================================================
-   Leads / messages / comments.
+   Public form helpers — a thin wrapper over lib/public-api that
+   keeps the dashboard's `leads` table as the single source of truth.
 
-   Everything is persisted to localStorage so the forms work on a
-   static deploy with no backend. If the project is configured with
-   Supabase (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY) leads are
-   also POSTed to a `leads` table through the REST API — no SDK
-   dependency, and the site keeps working if the call fails.
+   kind mapping (public form → leads.kind):
+     quote      → 'quote'
+     callback   → 'callback'
+     contact    → 'contact'
+     subscriber → 'subscriber'
    ============================================================ */
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const remoteEnabled = Boolean(SUPABASE_URL && SUPABASE_KEY);
+import { submitLead } from "./public-api";
 
 export async function saveLead(kind, data) {
-  const entry = { ...data, kind, at: new Date().toISOString() };
+  const mapped = kind === "subscribers" ? "subscriber" : kind === "messages" ? "contact" : kind;
+  return submitLead(mapped, data);
+}
 
+/* ---------------- Comments (per article) ----------------
+   Comments are stored server-side and moderated in the dashboard. The
+   store keeps a small local cache as a fallback so a visitor who is
+   offline (or while the project is unsecured) still sees their own note. */
+export function getLocalComments(slug) {
   try {
-    const k = "etax_" + kind;
-    const arr = JSON.parse(localStorage.getItem(k) || "[]");
-    arr.push(entry);
-    localStorage.setItem(k, JSON.stringify(arr));
+    return JSON.parse(localStorage.getItem("etax_comments_" + slug) || "[]");
   } catch {
-    /* storage unavailable — the visitor still gets a confirmation */
-  }
-
-  if (!remoteEnabled) return { ok: true, remote: false };
-
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({ kind, payload: data }),
-    });
-    return { ok: res.ok, remote: true };
-  } catch {
-    return { ok: false, remote: true };
+    return [];
   }
 }
 
-/* ---------------- Comments (per article) ---------------- */
-const SEED = [
-  {
-    name: "Sharif Uddin",
-    date: "2 days ago",
-    text: "Very practical. Filed my return following this checklist and got the acknowledgement the same day.",
-  },
-  {
-    name: "Ms. Ferdousi Rahman",
-    date: "5 days ago",
-    text: "Please write a follow-up for small traders. Our association members ask these questions every week.",
-  },
-];
-
-export function getComments(slug) {
-  try {
-    const raw = localStorage.getItem("etax_comments_" + slug);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    /* ignore */
-  }
-  return SEED;
-}
-
-export function addComment(slug, comment) {
-  const list = getComments(slug).slice();
+export function addLocalComment(slug, comment) {
+  const list = getLocalComments(slug);
   list.push(comment);
   try {
     localStorage.setItem("etax_comments_" + slug, JSON.stringify(list));

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive } from "vue";
-import { services, site } from "../data/site";
+import { services, site } from "../stores/site";
 import { saveLead } from "../lib/leads";
 import { isPhone } from "../lib/utils";
 import { showToast } from "../stores/ui";
@@ -20,7 +20,12 @@ async function submit() {
     return;
   }
   sending.value = true;
-  await saveLead("leads", { ...form, source: "callback" });
+  const res = await saveLead("callback", { ...form, topic: form.topic });
+  if (!res.ok) {
+    note.value = { text: res.errors?._ || "Could not send — please call us instead.", ok: false };
+    sending.value = false;
+    return;
+  }
   note.value = {
     text: `Thank you, ${form.name.split(" ")[0]}! Your call-back request is booked — we will contact ${form.phone} within one working day.`,
     ok: true,

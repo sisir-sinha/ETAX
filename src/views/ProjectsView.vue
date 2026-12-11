@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { projects, projectCategories } from "../data/site";
+import { projects, projectCategories } from "../stores/site";
 import { openQuote } from "../stores/ui";
 import PageHeader from "../components/PageHeader.vue";
 import SectionHead from "../components/SectionHead.vue";

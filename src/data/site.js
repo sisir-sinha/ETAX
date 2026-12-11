@@ -1,6 +1,10 @@
 /* ============================================================
-   ETAX — site content. Everything the site renders lives here,
-   so editing content never means touching a component.
+   ETAX — default site content (build-time snapshot).
+
+   This file is the *offline fallback* and the seed source for the
+   CMS: the frontend reads live content from Supabase through
+   src/stores/site.js, and falls back to these values when the API
+   is unreachable or a collection is still empty.
    Images are served from /images (public/images).
    ============================================================ */
 const IMG = "/images/";
@@ -676,3 +680,23 @@ export const offices = [
 ];
 
 export const projectCategories = ["All", "Tax", "VAT", "Audit", "Advisory"];
+
+/* ---------------- Collections exposed to the CMS ----------------
+   Key = `content.collection` value. `slug` drives the unique key,
+   `title` the list label; the whole object is stored in `data`. */
+export const collections = {
+  heroSlides: { label: "Hero slides", slugField: "eyebrow", items: heroSlides },
+  features: { label: "Feature cards", slugField: "title", items: features },
+  services: { label: "Services", slugField: "slug", items: services },
+  projects: { label: "Case studies", slugField: "slug", items: projects },
+  posts: { label: "Articles", slugField: "slug", items: posts },
+  team: { label: "Team members", slugField: "name", items: team },
+  testimonials: { label: "Testimonials", slugField: "name", items: testimonials },
+  steps: { label: "Process steps", slugField: "title", items: steps },
+  offices: { label: "Offices", slugField: "title", items: offices },
+  stats: { label: "Statistics", slugField: "label", items: stats },
+  partners: { label: "Partner logos", slugField: "name", items: partners.map((src, i) => ({ name: `Partner ${i + 1}`, src })) },
+};
+
+export const defaultCategories = projectCategories;
+export const defaultSettings = site;

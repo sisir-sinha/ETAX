@@ -93,6 +93,15 @@ begin
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, ''), '@', 1))
   )
   on conflict (id) do nothing;
+  -- The very first account ever created owns the studio. Without this there is
+  -- a chicken-and-egg problem: promoting anyone requires an admin, and an empty
+  -- project has none. Everyone after this starts as 'viewer'.
+  if not exists (
+    select 1 from public.profiles p
+    where p.role = 'admin' and p.id <> new.id
+  ) then
+    update public.profiles set role = 'admin' where id = new.id;
+  end if;
   return new;
 end;
 $$;
@@ -683,20 +692,31 @@ on conflict (id) do update set data = public.site_settings.data || excluded.data
 
 -- >>> supabase/migrations/0003_bootstrap_admin.sql
 -- ============================================================================
--- ETAX CMS — one-time bootstrap
+-- ETAX CMS — bootstrap the administrator accounts
 --
--- 1. Register the admin account first (Dashboard → Authentication → Users →
---    "Add user", or the sign-up form at /dashboard/login).
--- 2. Replace the e-mail below and run this file in the SQL editor.
---    (The SQL editor runs as `postgres`, so no staff role exists yet — the
---    direct UPDATE bypasses the admin-only RPC on purpose, once.)
+-- Run this AFTER the account(s) exist in Authentication → Users. It is safe to
+-- run again at any time (it is a plain UPDATE, not an INSERT).
+--
+-- The SQL editor runs as `postgres`, so no staff role exists yet and the
+-- admin-only RPC is deliberately bypassed here — once, on purpose.
+--
+-- Background: handle_new_user() already makes the *first* account in an empty
+-- project an admin, so usually nothing is needed here. This file is the
+-- explicit, idempotent safety net: it promotes the known owner addresses even
+-- if the account was created before the trigger was installed, or if the
+-- project already had other users.
 -- ============================================================================
 
 update public.profiles
    set role = 'admin',
        full_name = coalesce(full_name, 'ETAX Administrator')
- where lower(email) = lower('sci.surajit@gmail.com');
+ where lower(email) in (
+         lower('sci.surajit@gmail.com'),
+         lower('iadmin@etax.com.bd')
+       );
 
--- Verify:
-select id, email, full_name, role from public.profiles order by created_at;
+-- Verify — every account and its role:
+select id, email, full_name, role, created_at
+  from public.profiles
+ order by created_at;
 

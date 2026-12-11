@@ -25,14 +25,32 @@ npm run seed:sql          # regenerate supabase/seed.sql from src/data/site.js
 # paste supabase/seed.sql into the SQL editor and run it
 ```
 
-## 2. Create the first staff user
+## 2. Create the staff user(s)
 
-**Authentication → Users → Add user**. Use `sci.surajit@gmail.com` with the
-dashboard password, tick *Auto Confirm User*.
+**Authentication → Users → Add user**, tick *Auto Confirm User*.
 
-The `handle_new_user` trigger creates a `profiles` row with role `viewer`;
-`0003_bootstrap_admin.sql` raises that account to `admin`. Every other new
-user starts as `viewer` and can be promoted in **Dashboard → Team & Access**.
+The `handle_new_user` trigger creates the matching `profiles` row. Two rules
+apply:
+
+* **The first account in an empty project becomes `admin` automatically.** That
+  solves the chicken-and-egg problem — promoting a user needs an admin, and a
+  brand-new project has none.
+* Every account after that starts as `viewer` and is promoted from
+  **Dashboard → Team & Access** (admin only).
+
+`0003_bootstrap_admin.sql` is an idempotent safety net that force-promotes the
+known owner addresses (`sci.surajit@gmail.com`, `iadmin@etax.com.bd`) even if
+those accounts predate the trigger. Re-run it any time; it only updates rows
+that exist.
+
+> **Order note:** if you run `setup-all.sql` *before* creating the accounts, its
+> final `update ... where email in (...)` matches nothing. Either create the
+> users first, or simply re-run `0003_bootstrap_admin.sql` afterwards — the
+> first-account rule above also covers it.
+
+Passwords are **never** stored in this repo. Set them in Supabase →
+Authentication → Users; to change one later use the row's `⋯ → Reset password`,
+or *Forgot password?* on the login page.
 
 ## 3. Sign in
 

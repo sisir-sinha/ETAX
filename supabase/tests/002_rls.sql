@@ -73,3 +73,14 @@ select count(*) from public.comments;
 \echo '[22] anon sees the submitted lead row count (expect 0):'
 select count(*) from public.leads;
 reset role;
+
+\echo ''
+\echo '--- trigger: first account becomes admin, later ones do not ---'
+reset role;
+-- Simulate Supabase's auth.users insert (which fires handle_new_user)
+insert into auth.users (id, email) values ('33333333-3333-3333-3333-333333333333','first@owner.test');
+\echo '[23] first-ever account role (expect admin):'
+select role from public.profiles where email='first@owner.test';
+insert into auth.users (id, email) values ('44444444-4444-4444-4444-444444444444','second@staff.test');
+\echo '[24] second account role (expect viewer):'
+select role from public.profiles where email='second@staff.test';

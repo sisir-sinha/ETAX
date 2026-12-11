@@ -1,5 +1,5 @@
 <script setup>
-import { site } from "../data/site";
+import { site } from "../stores/site";
 import { openTeam } from "../stores/ui";
 
 const props = defineProps({

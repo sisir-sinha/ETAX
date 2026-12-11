@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from "vue";
 import { useRouter } from "vue-router";
-import { services, projects, posts, site } from "../data/site";
+import { services, projects, posts, site } from "../stores/site";
 import { ui, toggleSearch } from "../stores/ui";
 
 const router = useRouter();

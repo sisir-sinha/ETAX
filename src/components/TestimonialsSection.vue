@@ -5,7 +5,7 @@ import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 
-import { testimonials } from "../data/site";
+import { testimonials } from "../stores/site";
 import SectionHead from "./SectionHead.vue";
 
 defineProps({

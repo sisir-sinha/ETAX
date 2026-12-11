@@ -61,6 +61,7 @@ export const toggleSearch = (open) => {
 
 /* Only touch body overflow when no other overlay is still open. */
 function lockScroll(on) {
+  if (typeof document === "undefined") return;
   const anyOpen =
     ui.quoteOpen || ui.videoOpen || ui.teamMember || ui.drawerOpen || ui.searchOpen;
   document.body.style.overflow = on || anyOpen ? "hidden" : "";

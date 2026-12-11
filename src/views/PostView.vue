@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { posts } from "../data/site";
-import { getComments, addComment } from "../lib/leads";
+import { posts } from "../stores/site";
+import { fetchComments, submitComment } from "../lib/public-api";
+import { getLocalComments, addLocalComment } from "../lib/leads";
 import { isEmail } from "../lib/utils";
 import { openQuote, showToast } from "../stores/ui";
 import PageHeader from "../components/PageHeader.vue";
@@ -35,14 +36,21 @@ const initials = computed(() =>
 );
 
 const comments = ref([]);
-const loadComments = (slug) => (comments.value = slug ? getComments(slug) : []);
+const posting = ref(false);
+const loadComments = async (slug) => {
+  if (!slug) return;
+  const remote = await fetchComments(slug);
+  comments.value = [...getLocalComments(slug), ...remote].sort(
+    (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+};
 watch(() => route.params.slug, (slug) => loadComments(slug), { immediate: true });
 
 const form = ref({ name: "", email: "", text: "" });
 const errors = ref({ name: false, email: false, text: false });
 const note = ref({ text: "", ok: false });
 
-function submit() {
+async function submit() {
   errors.value = {
     name: !form.value.name.trim(),
     email: !isEmail(form.value.email),
@@ -52,13 +60,24 @@ function submit() {
     note.value = { text: "Please add your name, a valid email and a comment.", ok: false };
     return;
   }
-  comments.value = addComment(route.params.slug, {
+  posting.value = true;
+  const res = await submitComment({
+    postSlug: route.params.slug,
     name: form.value.name.trim(),
-    date: "Just now",
-    text: form.value.text.trim(),
+    email: form.value.email.trim(),
+    body: form.value.text.trim(),
   });
-  note.value = { text: "Comment posted. Thank you for joining the discussion!", ok: true };
-  showToast("Comment posted.");
+  posting.value = false;
+
+  if (res.ok) {
+    note.value = { text: "Thanks! Your comment was submitted and will appear once approved.", ok: true };
+    showToast("Comment submitted for moderation.");
+  } else {
+    addLocalComment(route.params.slug, { name: form.value.name.trim(), date: "Just now", text: form.value.text.trim() });
+    await loadComments(route.params.slug);
+    note.value = { text: "Saved locally — it will appear for you now and be reviewed by our team.", ok: true };
+    showToast("Comment saved.", false);
+  }
   form.value = { name: "", email: "", text: "" };
 }
 </script>
@@ -157,7 +176,7 @@ function submit() {
                 <label>Comment *</label>
                 <textarea v-model="form.text" rows="4" placeholder="Share your experience or ask a question…" :class="{ err: errors.text }"></textarea>
               </div>
-              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-comment"></i> Post Comment</button>
+              <button class="btn btn-primary" type="submit" :disabled="posting"><i class="fa-solid fa-comment"></i> {{ posting ? "Posting…" : "Post Comment" }}</button>
               <p class="form-note" :class="note.text ? (note.ok ? 'ok' : 'bad') : ''" role="status">{{ note.text }}</p>
             </form>
           </article>

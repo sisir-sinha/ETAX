@@ -7,7 +7,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-import { projects, testimonials, site } from "../data/site";
+import { projects, testimonials, site } from "../stores/site";
 import { openQuote } from "../stores/ui";
 import PageHeader from "../components/PageHeader.vue";
 import NotFoundBlock from "../components/NotFoundBlock.vue";

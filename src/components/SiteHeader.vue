@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, computed } from "vue";
 import { useRoute } from "vue-router";
-import { site, services } from "../data/site";
+import { site, services } from "../stores/site";
 import { ui, openQuote, toggleDrawer, toggleSearch } from "../stores/ui";
 
 const route = useRoute();

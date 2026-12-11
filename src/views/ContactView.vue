@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, ref } from "vue";
-import { offices, services } from "../data/site";
+import { offices, services } from "../stores/site";
 import { saveLead } from "../lib/leads";
 import { isEmail, isPhone } from "../lib/utils";
 import { showToast } from "../stores/ui";
@@ -29,7 +29,12 @@ async function submit() {
     return;
   }
   sending.value = true;
-  await saveLead("messages", { ...form, source: "contact" });
+  const res = await saveLead("contact", { ...form });
+  if (!res.ok) {
+    note.value = { text: res.errors?._ || "Could not send right now — please call us.", ok: false };
+    sending.value = false;
+    return;
+  }
   note.value = {
     text: `Thank you, ${form.name.split(" ")[0]}! Your message has been sent — we will contact ${form.phone} within one working day.`,
     ok: true,

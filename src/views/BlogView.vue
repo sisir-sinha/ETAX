@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { posts } from "../data/site";
+import { posts } from "../stores/site";
 import PageHeader from "../components/PageHeader.vue";
 import SectionHead from "../components/SectionHead.vue";
 import PostCard from "../components/PostCard.vue";

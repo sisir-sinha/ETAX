@@ -1,5 +1,5 @@
 <script setup>
-import { services } from "../data/site";
+import { services } from "../stores/site";
 import PageHeader from "../components/PageHeader.vue";
 import SectionHead from "../components/SectionHead.vue";
 import ServiceCard from "../components/ServiceCard.vue";

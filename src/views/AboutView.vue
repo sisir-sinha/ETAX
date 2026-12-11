@@ -1,5 +1,5 @@
 <script setup>
-import { team } from "../data/site";
+import { team } from "../stores/site";
 import PageHeader from "../components/PageHeader.vue";
 import SectionHead from "../components/SectionHead.vue";
 import TeamCard from "../components/TeamCard.vue";

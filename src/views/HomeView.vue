@@ -7,7 +7,7 @@ import "swiper/css/effect-fade";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-import { heroSlides, features, services, projects, steps, posts, projectCategories } from "../data/site";
+import { heroSlides, features, services, projects, steps, posts, projectCategories } from "../stores/site";
 import { columnAos } from "../lib/utils";
 import { openQuote, openVideo } from "../stores/ui";
 import SectionHead from "../components/SectionHead.vue";

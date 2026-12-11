@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from "vue";
-import { stats } from "../data/site";
+import { stats } from "../stores/site";
 
 const root = ref(null);
 const shown = ref(stats.map(() => 0));

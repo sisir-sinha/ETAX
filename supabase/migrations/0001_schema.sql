@@ -85,6 +85,15 @@ begin
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, ''), '@', 1))
   )
   on conflict (id) do nothing;
+  -- The very first account ever created owns the studio. Without this there is
+  -- a chicken-and-egg problem: promoting anyone requires an admin, and an empty
+  -- project has none. Everyone after this starts as 'viewer'.
+  if not exists (
+    select 1 from public.profiles p
+    where p.role = 'admin' and p.id <> new.id
+  ) then
+    update public.profiles set role = 'admin' where id = new.id;
+  end if;
   return new;
 end;
 $$;

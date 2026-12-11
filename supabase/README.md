@@ -111,3 +111,43 @@ Latest result:
 === 6. reporting RPCs ===                          object,array,object,array
 ✓ all database checks passed
 ```
+
+
+## Creating a staff account entirely in SQL
+
+The normal route is **Authentication → Users → Add user**. Two things to know
+before you reach for the Table Editor instead:
+
+* **Do not paste rows into `profiles`.** Its `id` is a foreign key to
+  `auth.users(id)`, so a pasted UUID that is not a real auth user fails with
+  `violates foreign key constraint`. Supabase's *Import data* dialog is for CSV
+  data, not for identity rows.
+* **Sign-in checks `auth.users`, not `profiles`.** An account that exists only
+  in `profiles` can never log in — Supabase Auth does not know about it.
+
+If you would rather not click through the Auth UI, or an auth user exists
+without a matching profile, run `supabase/scripts/create-admin-user.sql` in the
+SQL editor. Change the two variables at the top first:
+
+```sql
+v_email    text := 'iadmin@etax.com.bd';
+v_password text := 'change-me';
+```
+
+It will:
+
+1. create the `auth.users` row with a bcrypt-hashed password (via
+   `crypt(…, gen_salt('bf'))`) and `email_confirmed_at` set, so no confirmation
+   e-mail is needed;
+2. create the matching `auth.identities` row, which GoTrue requires for
+   e-mail sign-in — without it the account exists but cannot authenticate;
+3. upsert the `profiles` row with `role = 'admin'`.
+
+It is idempotent: re-running it resets that account's password and re-asserts
+the role instead of creating duplicates.
+
+> Tested on PostgreSQL with the real `auth` schema shape plus a `handle_new_user`
+> trigger: 60-character `$2a$10$` hash, `confirmed = true`, 1 identity row,
+> `role = admin`, and a second run leaves exactly 1 user / 1 identity / 1 profile.
+> The password round-trip itself (bcrypt verify) was checked separately, because
+> the test PostgreSQL here has no `pgcrypto` binary.

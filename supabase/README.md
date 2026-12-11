@@ -62,3 +62,34 @@ Open `/dashboard/login`. Once signed in you land on `/dashboard`.
 | `admin` | Everything, incl. team roles, permanent deletes, audit log |
 | `editor` | Create/edit/publish content, media uploads, leads, comments, settings |
 | `viewer` | Read-only access to the dashboard |
+
+
+## Verifying the SQL before you run it
+
+The migrations cannot be exercised against your live project from CI, so there
+is a harness that spins up a throw-away PostgreSQL, emulates the bits of
+Supabase the SQL touches (`auth`/`storage` schemas, `anon`/`authenticated`
+roles), and proves the scripts work:
+
+```bash
+pip install pgserver
+npm run test:sql
+```
+
+It checks a fresh install, that re-running is idempotent (so you can click
+**Run** in the SQL editor twice without harm), that `setup-all.sql` works on an
+empty database, that all 8 tables have RLS enabled with 19 policies, that
+anonymous/editor/admin access is allowed and denied exactly as intended, and
+that the reporting RPCs return the shapes the dashboard reads.
+
+Latest result:
+
+```
+=== 1. individual migrations, fresh database ===   ✓
+=== 2. idempotency: run everything twice ===       ✓
+=== 3. one-paste setup-all.sql, fresh database ===  ✓  (and 2nd run ✓)
+=== 4. contents after install ===                 61 content rows, 19 policies
+=== 5. row-level security behaviour ===            8/8 denials correct
+=== 6. reporting RPCs ===                          object,array,object,array
+✓ all database checks passed
+```

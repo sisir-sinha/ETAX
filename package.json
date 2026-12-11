@@ -11,7 +11,9 @@
     "seed:sql": "node scripts/gen-seed-sql.mjs && node scripts/bundle-sql.mjs",
     "sql:bundle": "node scripts/bundle-sql.mjs",
     "smoke": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs",
-    "test": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs"
+    "test": "npm run test:app",
+    "test:sql": "python3 supabase/tests/verify_sql.py",
+    "test:app": "node scripts/smoke-components.mjs && node scripts/smoke-routes.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",

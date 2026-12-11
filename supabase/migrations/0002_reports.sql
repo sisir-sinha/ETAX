@@ -184,3 +184,16 @@ grant execute on function public.dashboard_overview() to authenticated;
 grant execute on function public.timeseries(integer) to authenticated;
 grant execute on function public.top_pages(integer, integer) to authenticated;
 grant execute on function public.monthly_report(integer) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Privileges for the reporting RPCs
+--
+-- SECURITY INVOKER: they run with the caller's own rights, so the RLS policies
+-- on the underlying tables still apply. Only signed-in staff can call them.
+-- Granted here (not in 0001) because these functions must exist first.
+-- ---------------------------------------------------------------------------
+grant execute on function public.dashboard_overview() to authenticated;
+grant execute on function public.timeseries(integer) to authenticated;
+grant execute on function public.top_pages(integer, integer) to authenticated;
+grant execute on function public.monthly_report(integer) to authenticated;
+grant execute on function public.set_user_role(text, text) to authenticated;

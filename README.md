@@ -44,7 +44,9 @@ src/
   views/admin/          # 13 dashboard screens (see below)
   views/                # one component per route
 public/images/          # all artwork (copied from the original template)
-supabase/migrations/    # schema, RLS, reporting RPCs (see supabase/README.md)
+supabase/migrations/    # schema, RLS, reporting RPCs
+supabase/setup-all.sql  # all of the above in one paste-able script
+supabase/tests/         # SQL harness: real Postgres + RLS assertions
 supabase/seed.sql       # generated starting content
 ```
 

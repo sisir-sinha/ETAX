@@ -341,3 +341,54 @@ create trigger leads_touch before update on public.leads
 drop trigger if exists settings_touch on public.site_settings;
 create trigger settings_touch before update on public.site_settings
   for each row execute function public.touch_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- 10. Explicit privileges
+--
+-- Supabase grants anon/authenticated access to the public schema by default,
+-- but that is a project setting we cannot rely on: if "Expose schemas" or the
+-- default privileges change, every dashboard query fails with
+-- "permission denied for table …". Grant exactly what RLS is meant to police —
+-- the policies below stay the real gate — and nothing more.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+-- Content & settings are public-readable; writes are gated by is_staff().
+grant select on public.content to anon, authenticated;
+grant select on public.site_settings to anon, authenticated;
+
+-- Visitors may create leads / comments / page views but never read them back.
+-- The RLS policies above are what stop anon from actually seeing anything.
+grant insert on public.leads to anon, authenticated;
+grant insert on public.comments to anon, authenticated;
+grant insert on public.page_views to anon, authenticated;
+
+-- Public reads that RLS narrows to approved / published rows only.
+grant select on public.comments to anon, authenticated;
+grant select on public.media to anon, authenticated;
+
+-- Staff surfaces. The privilege is intentionally broad here — is_staff() in the
+-- policies is the real gate, and a narrow grant would silently break a screen.
+grant select, update, delete on public.leads to authenticated;
+grant select, insert, update, delete on public.media to authenticated;
+grant select, update, delete on public.comments to authenticated;
+grant select on public.page_views to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.content to authenticated;
+grant select, insert, update on public.site_settings to authenticated;
+grant select, insert on public.audit_log to authenticated;
+
+-- Role helpers are created above, so they can be granted here. The reporting
+-- RPCs are granted at the end of 0002_reports.sql, once they exist.
+grant execute on function public.current_role() to anon, authenticated;
+grant execute on function public.is_staff() to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- Storage objects in the `media` bucket follow the same staff rule.
+do $$
+begin
+  if to_regclass('storage.objects') is not null then
+    execute 'grant select on storage.objects to anon, authenticated';
+    execute 'grant insert, update, delete on storage.objects to authenticated';
+  end if;
+end $$;

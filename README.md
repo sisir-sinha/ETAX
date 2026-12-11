@@ -141,3 +141,8 @@ Never use a service-role key: anything prefixed `VITE_` is public.
 rewrites every path to `index.html` so history-mode URLs survive refreshes
 and deep links. Push to the production branch (or run `vercel --prod`) and
 Vercel builds and serves the site.
+
+
+## ImgBB image hosting
+
+Image uploads in the dashboard are proxied through the Vercel function at `/api/imgbb-upload`. The ImgBB API key is server-only and must be configured as the Vercel environment variable `IMGBB_API_KEY` (do not prefix it with `VITE_` or put it in source control). The endpoint verifies the Supabase user and requires an `admin` or `editor` profile. Images are limited to 3 MB; PDFs continue to use Supabase Storage (8 MB max). The media table stores public image URLs and metadata.

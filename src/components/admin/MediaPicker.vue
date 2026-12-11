@@ -71,8 +71,8 @@ onMounted(load);
         >
           <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.6rem; margin-bottom: 0.4rem; display: block"></i>
           <b>{{ uploading ? "Uploading…" : "Drop a file here or click to upload" }}</b>
-          <p class="a-small">JPG, PNG, WEBP, SVG or PDF · max 8 MB</p>
-          <input ref="file" type="file" accept="image/*,.pdf" hidden @change="onFiles($event.target.files)" />
+          <p class="a-small">Images: JPG, PNG, WEBP, GIF, AVIF · max 3 MB. PDF · max 8 MB</p>
+          <input ref="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf" hidden @change="onFiles($event.target.files)" />
         </div>
 
         <div class="a-search" style="max-width: none; margin-bottom: 0.8rem">

@@ -54,7 +54,7 @@ function drop(e) {
 async function remove(item) {
   const ok = await confirmDialog({
     title: "Delete file?",
-    body: `“${item.name}” will be removed from storage and any page that still references it will show a broken image.`,
+    body: `“${item.name}” will be removed from the media library. ImgBB-hosted images themselves remain on ImgBB; Supabase-hosted PDFs are deleted from storage.`,
     danger: true,
     label: "Delete file",
   });
@@ -84,13 +84,13 @@ onMounted(load);
     <div class="a-page-head">
       <div>
         <h1>Media library</h1>
-        <p>Uploads are stored in the public <code>media</code> bucket. Only staff can upload or delete.</p>
+        <p>Images are hosted on ImgBB; PDFs stay in the Supabase media bucket. Only staff can upload or remove library entries.</p>
       </div>
       <div class="a-actions">
         <button class="a-btn primary" @click="$refs.file.click()" :disabled="uploading">
           <i class="fa-solid fa-upload"></i> Upload files
         </button>
-        <input ref="file" type="file" multiple accept="image/*,.pdf" hidden @change="upload($event.target.files)" />
+        <input ref="file" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf" hidden @change="upload($event.target.files)" />
       </div>
     </div>
 
@@ -105,7 +105,7 @@ onMounted(load);
     >
       <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.8rem; margin-bottom: 0.4rem; display: block"></i>
       <b>{{ uploading ? `Uploading… ${progress}%` : "Drag & drop images here" }}</b>
-      <p class="a-small">JPG · PNG · WEBP · SVG · PDF — up to 8 MB each</p>
+      <p class="a-small">JPG · PNG · WEBP · GIF · AVIF (3 MB max) · PDF (8 MB max)</p>
       <div v-if="uploading" class="a-progress" style="max-width: 320px; margin: 0.6rem auto 0">
         <span :style="{ width: progress + '%' }"></span>
       </div>

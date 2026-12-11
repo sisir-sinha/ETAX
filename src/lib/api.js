@@ -170,36 +170,62 @@ export async function listMedia() {
 export async function uploadMedia(file) {
   const client = requireClient();
   const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
-  const allowed = ["jpg", "jpeg", "png", "webp", "gif", "svg", "avif", "pdf"];
+  const allowed = ["jpg", "jpeg", "png", "webp", "gif", "avif", "pdf"];
   if (!allowed.includes(ext)) throw new Error(`.${ext} files are not allowed.`);
-  if (file.size > 8 * 1024 * 1024) throw new Error("Files must be 8 MB or smaller.");
+  const isImage = file.type.startsWith("image/");
+  const maxBytes = isImage ? 3 * 1024 * 1024 : 8 * 1024 * 1024;
+  if (file.size > maxBytes) throw new Error(isImage ? "Images must be 3 MB or smaller." : "PDF files must be 8 MB or smaller.");
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80);
-  const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}-${safeName}`;
+  const { data: userData } = await client.auth.getUser();
+  if (!userData?.user) throw new Error("Sign in to upload media.");
 
-  const { error: upErr } = await client.storage.from("media").upload(path, file, {
-    cacheControl: "31536000",
-    upsert: false,
-    contentType: file.type,
-  });
-  if (upErr) throw fail(upErr, "media.upload");
+  let url;
+  let path = null;
+  if (isImage) {
+    const { data: sessionData } = await client.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) throw new Error("Your session expired — please sign in again.");
 
-  const { data: pub } = client.storage.from("media").getPublicUrl(path);
-  const { data: user } = await client.auth.getUser();
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Could not read the selected image."));
+      reader.readAsDataURL(file);
+    });
+    const response = await fetch("/api/imgbb-upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ name: file.name, contentType: file.type, base64 }),
+    });
+    const hosted = await response.json().catch(() => ({}));
+    if (!response.ok || !hosted.url) throw new Error(hosted.error || "Image hosting failed.");
+    url = hosted.url;
+  } else {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80);
+    path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}-${safeName}`;
+    const { error: upErr } = await client.storage.from("media").upload(path, file, {
+      cacheControl: "31536000",
+      upsert: false,
+      contentType: file.type,
+    });
+    if (upErr) throw fail(upErr, "media.upload");
+    url = client.storage.from("media").getPublicUrl(path).data.publicUrl;
+  }
+
   const { data, error } = await client
     .from("media")
     .insert({
       name: file.name,
-      url: pub.publicUrl,
+      url,
       path,
-      kind: file.type.startsWith("image/") ? "image" : file.type === "application/pdf" ? "pdf" : "file",
+      kind: isImage ? "image" : "pdf",
       size_bytes: file.size,
-      created_by: user?.user?.id ?? null,
+      created_by: userData.user.id,
     })
     .select()
     .single();
   if (error) throw fail(error, "media.insert");
-  audit("media.upload", "media", data.id, { name: file.name, size: file.size });
+  audit("media.upload", "media", data.id, { name: file.name, size: file.size, host: isImage ? "imgbb" : "supabase" });
   return data;
 }
 

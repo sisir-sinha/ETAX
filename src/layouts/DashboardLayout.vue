@@ -15,6 +15,8 @@ const theme = ref(localStorage.getItem("etax_admin_theme") || "light");
 const pendingComments = ref(0);
 const newLeads = ref(0);
 const signingOut = ref(false);
+const setupNeeded = ref(false);
+const setupChecking = ref(true);
 
 const title = computed(() => route.meta.title || "Dashboard");
 const initials = computed(() => {
@@ -68,6 +70,25 @@ async function refreshBadges() {
   newLeads.value = l.count || 0;
 }
 
+/* Detect a database that has not had supabase/setup-all.sql applied yet, so the
+   dashboard can explain the one-time setup instead of showing empty screens. */
+async function checkSetup() {
+  if (!supabase) {
+    setupChecking.value = false;
+    return;
+  }
+  try {
+    const { error } = await supabase.from("profiles").select("id", { head: true, count: "exact" }).limit(1);
+    setupNeeded.value = Boolean(
+      error && /does not exist|schema cache|relation .* not found|undefined table/i.test(error.message || "")
+    );
+  } catch {
+    setupNeeded.value = false;
+  } finally {
+    setupChecking.value = false;
+  }
+}
+
 async function logout() {
   signingOut.value = true;
   await signOut();
@@ -78,6 +99,7 @@ async function logout() {
 onMounted(() => {
   applyTheme(theme.value);
   refreshBadges();
+  checkSetup();
 });
 onBeforeUnmount(() => document.documentElement.removeAttribute("data-theme"));
 watch(() => route.fullPath, () => (drawerOpen.value = false));
@@ -143,6 +165,16 @@ watch(() => route.fullPath, () => (drawerOpen.value = false));
         </header>
 
         <div class="adm-content">
+          <div v-if="setupNeeded" class="a-alert warn" style="margin-bottom: 1rem">
+            <i class="fa-solid fa-database"></i>
+            <div>
+              <strong>Database setup needed.</strong>
+              The CMS tables are not in this Supabase project yet. Open the Supabase
+              <em>SQL editor</em> and run <code>supabase/setup-all.sql</code> from the
+              repository once — it creates the tables, security policies and the
+              starting content. Full steps are in <code>supabase/README.md</code>.
+            </div>
+          </div>
           <RouterView v-slot="{ Component }">
             <component :is="Component" @refresh-badges="refreshBadges" />
           </RouterView>

@@ -11,6 +11,7 @@ import VideoModal from "./components/VideoModal.vue";
 import TeamModal from "./components/TeamModal.vue";
 import { ui, toggleSearch, toggleDrawer } from "./stores/ui";
 import { trackPageView } from "./lib/public-api";
+import { site } from "./stores/site";
 
 const route = useRoute();
 const preloaderDone = ref(false);
@@ -71,7 +72,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
       <RouterView :key="route.name" />
     </main>
 
-    <SiteFooter />
+    <SiteFooter v-if="site.footerVisible !== false" />
 
     <QuoteModal />
     <VideoModal />

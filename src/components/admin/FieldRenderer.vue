@@ -26,7 +26,9 @@ function addPair() {
 }
 function addObject() {
   const blank = {};
-  (props.field.itemFields || []).forEach((f) => (blank[f.key] = f.type === "number" ? 0 : ""));
+  (props.field.itemFields || []).forEach((f) => {
+    blank[f.key] = f.type === "number" ? 0 : f.type === "checkbox" ? true : "";
+  });
   set([...(props.modelValue || []), blank]);
 }
 function removeAt(i) {
@@ -115,6 +117,15 @@ const text = (v) => (Array.isArray(v) ? "" : v ?? "");
     </select>
   </div>
 
+  <!-- checkbox -->
+  <div v-else-if="field.type === 'checkbox'" class="a-field">
+    <label style="display: flex; align-items: center; gap: 0.55rem">
+      <input type="checkbox" :checked="Boolean(modelValue)" @change="set($event.target.checked)" />
+      {{ field.label }}
+    </label>
+    <p v-if="field.hint" class="hint">{{ field.hint }}</p>
+  </div>
+
   <!-- number -->
   <div v-else-if="field.type === 'number'" class="a-field">
     <label>{{ field.label }}</label>
@@ -179,8 +190,14 @@ const text = (v) => (Array.isArray(v) ? "" : v ?? "");
       <div class="a-form-grid">
         <div v-for="sub in field.itemFields" :key="sub.key" :class="{ full: sub.full }">
           <label class="a-small a-strong" style="display: block; margin-bottom: 0.2rem">{{ sub.label }}</label>
+          <input
+            v-if="sub.type === 'checkbox'"
+            type="checkbox"
+            :checked="Boolean(obj[sub.key])"
+            @change="updateObject(i, sub.key, $event.target.checked)"
+          />
           <textarea
-            v-if="sub.type === 'textarea'"
+            v-else-if="sub.type === 'textarea'"
             class="a-textarea"
             rows="2"
             :value="obj[sub.key]"

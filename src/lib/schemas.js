@@ -53,10 +53,10 @@ export const schemas = {
   },
 
   posts: {
-    label: "Articles",
-    singular: "Article",
+    label: "News & Articles",
+    singular: "News article",
     icon: "fa-regular fa-newspaper",
-    description: "News and guides. Body paragraphs, author and category drive the blog and article pages.",
+    description: "Publish or draft news and guides shown in Latest News, the blog, and individual article pages.",
     slugFrom: "title",
     titleFrom: "title",
     fields: [
@@ -118,6 +118,9 @@ export const schemas = {
       F("img", "Background image", "image", { full: true }),
       F("person", "Cut-out person image", "image", { full: true }),
       F("text", "Supporting text", "textarea", { full: true, rows: 3 }),
+      F("ctaText", "Primary button label", "text"),
+      F("secondaryText", "Secondary button label", "text"),
+      F("secondaryPath", "Secondary button path", "text"),
     ],
   },
 
@@ -194,25 +197,107 @@ export const schemas = {
 
 export const settingsSchema = [
   {
-    group: "Business identity",
+    group: "Homepage section visibility",
+    fields: [
+      F("homeSections", "Show or hide home-page sections", "objects", {
+        itemFields: [
+          F("key", "Section key", "text", { hint: "Keep this key unchanged." }),
+          F("label", "Section name", "text"),
+          F("enabled", "Visible", "checkbox"),
+        ],
+        hint: "Use the toggle to show or hide sections on the home page.",
+      }),
+    ],
+  },
+  {
+    group: "Main menu",
+    fields: [
+      F("menuItems", "Navigation links", "objects", {
+        itemFields: [
+          F("key", "Key", "text", { hint: "Use 'services' to retain the services dropdown; other values are custom links." }),
+          F("label", "Menu label", "text"),
+          F("path", "Path or URL", "text", { hint: "For example /about or https://example.com" }),
+          F("enabled", "Visible", "checkbox"),
+        ],
+        hint: "Add, remove, reorder or hide menu links. Use a full https:// URL for external links.",
+      }),
+      F("locationText", "Header location", "text", { full: true }),
+      F("hourNote", "Opening hours", "text", { full: true }),
+      F("heroShowControls", "Show hero carousel arrows", "checkbox"),
+    ],
+  },
+  {
+    group: "Homepage — hero carousel",
+    fields: [
+      F("heroAutoplay", "Auto-advance slides", "checkbox"),
+      F("heroInterval", "Slide interval (seconds)", "number", { min: 2, max: 60 }),
+    ],
+  },
+  {
+    group: "Homepage — What do we do?",
+    fields: [
+      F("whatDoEyebrow", "Eyebrow", "text"),
+      F("whatDoTitle", "Heading", "text", { full: true }),
+      F("whatDoMotto", "Highlighted motto", "text", { full: true }),
+      F("whatDoText", "Description", "textarea", { full: true, rows: 5 }),
+      F("whatDoPoints", "Checklist items", "list", { hint: "One line per point." }),
+      F("whatDoImage", "Main image", "image", { full: true }),
+      F("whatDoImageSecondary", "Secondary image", "image", { full: true }),
+      F("whatDoExperience", "Experience badge number", "text"),
+      F("whatDoExperienceLabel", "Experience badge label", "text"),
+      F("whatDoButton", "Button label", "text"),
+      F("whatDoButtonPath", "Button path", "text"),
+    ],
+  },
+  {
+    group: "Homepage — section headings",
+    fields: [
+      F("servicesEyebrow", "Services eyebrow", "text"),
+      F("servicesTitle", "Services heading", "text"),
+      F("servicesText", "Services description", "textarea", { full: true, rows: 3 }),
+      F("testimonialsTitle", "Testimonials heading", "text"),
+      F("testimonialsText", "Testimonials description", "textarea", { full: true, rows: 3 }),
+      F("newsEyebrow", "News eyebrow", "text"),
+      F("newsTitle", "News heading", "text"),
+      F("newsText", "News description", "textarea", { full: true, rows: 3 }),
+      F("newsCount", "News cards on home", "number", { min: 1, max: 12 }),
+      F("trustedTitle", "Trusted companies heading", "text", { full: true }),
+    ],
+  },
+  {
+    group: "Personal income-tax calculator",
+    fields: [
+      F("taxCategories", "Taxpayer categories and tax-free thresholds", "objects", {
+        itemFields: [F("label", "Category", "text"), F("exemption", "Tax-free threshold (BDT)", "number")],
+        hint: "Edit these in line with the Finance Act and current NBR rules.",
+      }),
+      F("taxBrackets", "Progressive tax slabs", "objects", {
+        itemFields: [F("label", "Slab label", "text"), F("limit", "Slab amount (BDT; 0 = remaining balance)", "number"), F("rate", "Tax rate (%)", "number")],
+        hint: "Slabs are applied in order, above the selected tax-free threshold.",
+      }),
+      F("taxRebateInvestmentRate", "Investment rebate rate (%)", "number", { min: 0 }),
+      F("taxRebateIncomeRate", "Income-based rebate cap (%)", "number", { min: 0 }),
+      F("taxRebateCap", "Maximum rebate (BDT)", "number", { min: 0 }),
+      F("taxMinimumDhaka", "Minimum tax estimate (BDT)", "number", { min: 0 }),
+      F("taxCalculatorNote", "Disclaimer shown with result", "textarea", { full: true, rows: 3 }),
+    ],
+  },
+  {
+    group: "Business identity & contact",
     fields: [
       F("name", "Site name", "text"),
       F("phone", "Hotline", "text"),
       F("email", "Contact e-mail", "text"),
       F("address", "Head-office address", "text", { full: true }),
+      F("successMessage", "Contact form success message", "textarea", { full: true, rows: 2 }),
     ],
   },
   {
-    group: "Branding",
+    group: "Branding & social links",
     fields: [
       F("primaryColor", "Primary colour", "text", { placeholder: "#f26522" }),
       F("navyColor", "Navy colour", "text", { placeholder: "#00387a" }),
       F("logoText", "Logo text", "text", { placeholder: "ETAX" }),
-    ],
-  },
-  {
-    group: "Social links",
-    fields: [
       F("facebook", "Facebook URL", "text", { full: true }),
       F("linkedin", "LinkedIn URL", "text", { full: true }),
       F("twitter", "X / Twitter URL", "text", { full: true }),
@@ -220,10 +305,22 @@ export const settingsSchema = [
     ],
   },
   {
-    group: "Contact form",
+    group: "Footer",
     fields: [
-      F("successMessage", "Success message", "textarea", { full: true, rows: 2 }),
-      F("hourNote", "Opening hours", "text", { full: true, placeholder: "Sat – Thu: 9.00 am – 6.00 pm" }),
+      F("footerVisible", "Show footer", "checkbox"),
+      F("footerAbout", "About text", "textarea", { full: true, rows: 4 }),
+      F("footerServicesTitle", "Services column heading", "text"),
+      F("footerCompanyTitle", "Company column heading", "text"),
+      F("footerSubscribeTitle", "Newsletter heading", "text"),
+      F("footerSubscribeText", "Newsletter description", "textarea", { full: true, rows: 2 }),
+      F("footerAddress", "Footer address", "text", { full: true }),
+      F("footerCompanyLinks", "Company links", "objects", {
+        itemFields: [F("label", "Link label", "text"), F("path", "Path or URL", "text"), F("enabled", "Visible", "checkbox")],
+      }),
+      F("footerLegalLinks", "Legal links", "objects", {
+        itemFields: [F("label", "Link label", "text"), F("path", "Path or URL", "text"), F("enabled", "Visible", "checkbox")],
+      }),
+      F("footerCopyright", "Copyright text", "text", { full: true }),
     ],
   },
 ];

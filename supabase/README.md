@@ -1,6 +1,6 @@
 # ETAX CMS — Supabase setup
 
-The public site works without a backend (it falls back to `src/data/site.js`).
+Homepage content is managed in **Dashboard → Content** (hero slides, services, stats, testimonials, partner logos and news/posts) and **Dashboard → Site settings** (section visibility, navigation links, What-do-we-do copy, tax-calculator rules and footer). The public site works without a backend (it falls back to `src/data/site.js`).
 To switch on the live CMS — editable content, leads, media and analytics —
 run the SQL below once in the supplied Supabase project.
 
@@ -12,9 +12,10 @@ Open **Supabase → SQL Editor → New query** and run, in order:
 | --- | --- |
 | `supabase/migrations/0001_schema.sql` | Tables (`profiles`, `content`, `media`, `leads`, `comments`, `audit_log`, `site_settings`, `page_views`), role helpers (`is_staff()`, `is_admin()`, `current_role()`), row-level security for every table, the `media` storage bucket + policies, and the `handle_new_user` trigger. |
 | `supabase/migrations/0002_reports.sql` | Reporting RPCs: `dashboard_overview()`, `timeseries()`, `top_pages()`, `monthly_report()`, and `set_user_role()` (admin-only, audit-logged). |
-| `supabase/migrations/0003_bootstrap_admin.sql` | Promotes `sci.surajit@gmail.com` to `admin`. Run it **after** that user has signed up / been created in Authentication → Users. |
+| `supabase/migrations/0003_bootstrap_admin.sql` | Promotes the initial bootstrap account to `admin`. Run it **after** that user has signed up / been created in Authentication → Users. |
+| `supabase/migrations/0004_homepage_controls.sql` | Adds non-destructive defaults for editable home-page sections, menu, footer and calculator rules in `site_settings`. Existing values are preserved. |
 
-All three are idempotent — re-running them is safe.
+All four are idempotent — re-running them is safe.
 
 Then load the starting content (61 rows: services, case studies, posts, team,
 testimonials, hero slides, features, steps, offices, partners, stats, and the
@@ -24,6 +25,8 @@ site settings):
 npm run seed:sql          # regenerate supabase/seed.sql from src/data/site.js
 # paste supabase/seed.sql into the SQL editor and run it
 ```
+
+The calculator settings keep the current illustrative values as defaults. An administrator should verify each threshold, bracket, rebate and minimum against current Bangladesh Finance Act / NBR guidance before publishing changes; this is an estimator, not tax advice.
 
 ## 2. Create the first staff user
 

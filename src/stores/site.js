@@ -37,6 +37,12 @@ export const source = ref("defaults"); // 'supabase' | 'defaults'
 export const lastLoadedAt = ref(null);
 
 export const site = settings; // plain reactive object: usable as `site.phone` anywhere
+export const showHomeSection = (key) => {
+  const sections = settings.homeSections;
+  if (!Array.isArray(sections)) return true;
+  const section = sections.find((item) => item?.key === key);
+  return section ? section.enabled !== false : true;
+};
 export const projectCategories = computed(() => [
   "All",
   ...new Set(projects.map((p) => p.cat).filter(Boolean)),

@@ -16,7 +16,10 @@ const key =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   "sb_publishable_CrxSzE3xLfbkapMpL8Kzzw_fnFnhNS6";
 
-export const hasSupabase = Boolean(url && key && !url.includes("YOUR-"));
+// This client is browser-only; route smoke tests render Vue under Node without
+// the browser WebSocket API and should use the bundled fallback content.
+const isBrowser = typeof window !== "undefined" && typeof WebSocket !== "undefined";
+export const hasSupabase = Boolean(url && key && !url.includes("YOUR-") && isBrowser);
 
 export const supabase = hasSupabase
   ? createClient(url, key, {

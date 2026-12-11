@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted } from "vue";
 import { getSettings, saveSettings } from "../../lib/api";
 import { settingsSchema } from "../../lib/schemas";
-import { loadSiteContent, source as contentSource } from "../../stores/site";
+import { loadSiteContent, source as contentSource, site } from "../../stores/site";
 import { notify, notifyError } from "../../components/admin/ui";
 import FieldRenderer from "../../components/admin/FieldRenderer.vue";
 
@@ -15,7 +15,8 @@ async function load() {
   loading.value = true;
   try {
     const current = await getSettings();
-    Object.keys(current).forEach((k) => (data[k] = current[k]));
+    const defaults = JSON.parse(JSON.stringify(site));
+    Object.keys({ ...defaults, ...current }).forEach((k) => (data[k] = current[k] ?? defaults[k]));
   } catch (e) {
     notifyError(e);
   } finally {
@@ -49,7 +50,7 @@ onMounted(load);
     <div class="a-page-head">
       <div>
         <h1>Site settings</h1>
-        <p>Business details, branding and social links used by the header, footer and contact pages.</p>
+        <p>Control homepage sections, navigation, What-do-we-do copy, calculator rules, business details, footer content and social links.</p>
       </div>
       <div class="a-actions">
         <span v-if="contentSource === 'defaults'" class="a-badge warn"><i class="fa-solid fa-triangle-exclamation"></i> Using bundled defaults</span>

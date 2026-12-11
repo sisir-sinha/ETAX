@@ -7,7 +7,7 @@ import "swiper/css/effect-fade";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-import { heroSlides, features, services, projects, steps, posts, projectCategories } from "../stores/site";
+import { heroSlides, features, services, projects, steps, posts, stats, projectCategories, site, showHomeSection, testimonials, partners } from "../stores/site";
 import { columnAos } from "../lib/utils";
 import { openQuote, openVideo } from "../stores/ui";
 import SectionHead from "../components/SectionHead.vue";
@@ -33,24 +33,27 @@ onMounted(() => nextTick(() => heroSwiper.value?.update()));
 
 /* Split the hero title so the keyword can be highlighted in orange. */
 function parts(slide) {
-  const [before, after] = slide.title.split(slide.highlight);
-  return { before, after };
+  const title = slide?.title || "";
+  const highlight = slide?.highlight || "";
+  if (!highlight || !title.includes(highlight)) return { before: title, after: "", highlight: "" };
+  const [before, ...rest] = title.split(highlight);
+  return { before, after: rest.join(highlight), highlight };
 }
 </script>
 
 <template>
   <div>
     <!-- Hero (Swiper fade + autoplay, replaces Revolution Slider) -->
-    <section ref="heroEl" class="hero">
+    <section v-if="showHomeSection('hero') && heroSlides.length" ref="heroEl" class="hero">
       <Swiper
         ref="heroSwiper"
         class="hero-swiper"
         :modules="modules"
-        :loop="true"
+        :loop="heroSlides.length > 1"
         :speed="850"
         :effect="'fade'"
         :fade-effect="{ crossFade: true }"
-        :autoplay="{ delay: 6000, disableOnInteraction: false }"
+        :autoplay="site.heroAutoplay ? { delay: Math.max(2, Number(site.heroInterval) || 6) * 1000, disableOnInteraction: false } : false"
         :pagination="{ el: '.hero-swiper .swiper-pagination', clickable: true }"
         :navigation="{ nextEl: '.hero-next', prevEl: '.hero-prev' }"
       >
@@ -59,28 +62,28 @@ function parts(slide) {
           <div class="hero-content">
             <div class="hero-copy">
               <span class="eyebrow">{{ s.eyebrow }}</span>
-              <h1>{{ parts(s).before }}<span>{{ s.highlight }}</span>{{ parts(s).after }}</h1>
+              <h1>{{ parts(s).before }}<span v-if="parts(s).highlight">{{ parts(s).highlight }}</span>{{ parts(s).after }}</h1>
               <p>{{ s.text }}</p>
               <div class="hero-cta">
                 <button class="btn btn-primary" @click="openQuote()">
-                  Get Quote <i class="fa-solid fa-arrow-right"></i>
+                  {{ s.ctaText || "Get Quote" }} <i class="fa-solid fa-arrow-right"></i>
                 </button>
-                <RouterLink class="btn btn-outline" to="/services">Our Services</RouterLink>
+                <a v-if="s.secondaryText" class="btn btn-outline" :href="s.secondaryPath || '/services'">{{ s.secondaryText }}</a>
               </div>
             </div>
-            <div class="hero-person"><img :src="s.person" alt="ETAX consultant" /></div>
+            <div v-if="s.person" class="hero-person"><img :src="s.person" alt="ETAX consultant" /></div>
           </div>
         </SwiperSlide>
-        <div class="swiper-pagination"></div>
+        <div v-if="heroSlides.length > 1" class="swiper-pagination"></div>
       </Swiper>
-      <div class="hero-nav">
+      <div v-if="heroSlides.length > 1 && site.heroShowControls !== false" class="hero-nav">
         <button class="hero-prev" aria-label="Previous slide"><i class="fa-solid fa-arrow-left"></i></button>
         <button class="hero-next" aria-label="Next slide"><i class="fa-solid fa-arrow-right"></i></button>
       </div>
     </section>
 
     <!-- Feature strip -->
-    <section class="features">
+    <section v-if="showHomeSection('features') && features.length" class="features">
       <div class="container">
         <div class="features-grid">
           <div
@@ -99,39 +102,30 @@ function parts(slide) {
     </section>
 
     <!-- Mission / about -->
-    <section class="section">
+    <section v-if="showHomeSection('whatWeDo')" class="section">
       <div class="container">
         <div class="two-col">
           <div class="about-media" data-aos="fade-right">
-            <img class="main-img" src="/images/about1.jpg" alt="ETAX consultants at work" />
-            <img class="second-img" src="/images/about2.jpg" alt="Client meeting" />
-            <div class="exp-badge"><strong>25+</strong><span>YEARS OF<br />EXPERIENCE</span></div>
+            <img class="main-img" :src="site.whatDoImage || '/images/about1.jpg'" alt="ETAX consultants at work" />
+            <img class="second-img" :src="site.whatDoImageSecondary || '/images/about2.jpg'" alt="Client meeting" />
+            <div class="exp-badge"><strong>{{ site.whatDoExperience || '25+' }}</strong><span>{{ site.whatDoExperienceLabel || 'YEARS OF EXPERIENCE' }}</span></div>
             <button class="play-btn" aria-label="Watch: how to file e-Return" @click="openVideo">
               <i class="fa-solid fa-play"></i>
             </button>
           </div>
           <div data-aos="fade-left">
-            <span class="eyebrow">What do we do?</span>
-            <h2 style="font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0.6rem 0 0.9rem">
-              Our Mission, Values<br />and Motto
-            </h2>
+            <span class="eyebrow">{{ site.whatDoEyebrow }}</span>
+            <h2 style="font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0.6rem 0 0.9rem">{{ site.whatDoTitle }}</h2>
             <p>
-              <strong style="color: var(--navy)">“File right. Pay right. Sleep well.”</strong> Since
-              2001, ETAX has stood between Bangladeshi businesses and the anxiety of tax, VAT and
-              audit season. Our chartered accountants and income-tax practitioners translate NBR
-              circulars into plain decisions — so a notice from the tax office becomes a routine
-              letter, not a crisis.
+              <strong style="color: var(--navy)">“{{ site.whatDoMotto }}”</strong> {{ site.whatDoText }}
             </p>
             <ul class="check-list">
-              <li><i class="fa-solid fa-circle-check"></i> Every return reviewed by a senior before filing</li>
-              <li><i class="fa-solid fa-circle-check"></i> Fixed-fee retainers — no surprise bills</li>
-              <li><i class="fa-solid fa-circle-check"></i> One compliance calendar for TIN, VAT, RJSC &amp; licences</li>
-              <li><i class="fa-solid fa-circle-check"></i> Bangla-first explanations, English reporting for HQ</li>
+              <li v-for="(point, i) in site.whatDoPoints || []" :key="i"><i class="fa-solid fa-circle-check"></i> {{ point }}</li>
             </ul>
             <div class="ceo-row">
-              <RouterLink class="btn btn-primary" to="/about">
-                About Us <i class="fa-solid fa-arrow-right"></i>
-              </RouterLink>
+              <a class="btn btn-primary" :href="site.whatDoButtonPath || '/about'">
+                {{ site.whatDoButton || 'About Us' }} <i class="fa-solid fa-arrow-right"></i>
+              </a>
               <img src="/images/sign-dark.png" alt="Managing Partner signature" />
               <div class="ceo-meta">
                 <strong>Md. Rahimul Islam, FCA</strong>
@@ -144,12 +138,12 @@ function parts(slide) {
     </section>
 
     <!-- Services -->
-    <section class="section section-ice">
+    <section v-if="showHomeSection('services') && services.length" class="section section-ice">
       <div class="container">
         <SectionHead
-          eyebrow="Our Services"
-          title="What We Bring To You"
-          text="Six practices, one promise: your compliance handled end-to-end by named professionals."
+          :eyebrow="site.servicesEyebrow"
+          :title="site.servicesTitle"
+          :text="site.servicesText"
           center
         />
         <div class="grid-3">
@@ -164,10 +158,10 @@ function parts(slide) {
       </div>
     </section>
 
-    <StatsBand />
+    <StatsBand v-if="showHomeSection('stats') && stats.length" />
 
     <!-- Case studies with filter -->
-    <section class="section">
+    <section v-if="showHomeSection('projects') && projects.length" class="section">
       <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap">
           <SectionHead
@@ -203,7 +197,7 @@ function parts(slide) {
     </section>
 
     <!-- How we work -->
-    <section class="section section-ice">
+    <section v-if="showHomeSection('steps') && steps.length" class="section section-ice">
       <div class="container">
         <SectionHead eyebrow="How It Works" title="How We Work With Clients" center />
         <div class="grid-3">
@@ -225,21 +219,21 @@ function parts(slide) {
       </div>
     </section>
 
-    <TaxCalculator />
-    <TestimonialsSection from-right />
-    <CallbackForm from-sides />
+    <TaxCalculator v-if="showHomeSection('calculator')" />
+    <TestimonialsSection v-if="showHomeSection('testimonials') && testimonials.length" from-right />
+    <CallbackForm v-if="showHomeSection('callback')" from-sides />
 
     <!-- Latest news -->
-    <section class="section" style="padding-top: 0">
+    <section v-if="showHomeSection('news') && posts.length" class="section" style="padding-top: 0">
       <div class="container">
         <SectionHead
-          eyebrow="Latest News"
-          title="Our Latest News"
-          text="NBR updates and practical guides, written by the consultants who file for you."
+          :eyebrow="site.newsEyebrow"
+          :title="site.newsTitle"
+          :text="site.newsText"
           center
         />
         <div class="grid-3">
-          <PostCard v-for="(p, i) in posts.slice(0, 3)" :key="p.slug" :post="p" :index="i" pattern="columns" />
+          <PostCard v-for="(p, i) in posts.slice(0, Math.max(1, Number(site.newsCount) || 3))" :key="p.slug" :post="p" :index="i" pattern="columns" />
         </div>
         <div style="text-align: center; margin-top: 2.2rem">
           <RouterLink class="btn btn-navy" to="/blog">
@@ -249,6 +243,6 @@ function parts(slide) {
       </div>
     </section>
 
-    <PartnersSection from-left />
+    <PartnersSection v-if="showHomeSection('partners') && partners.length" from-left />
   </div>
 </template>

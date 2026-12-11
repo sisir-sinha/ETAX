@@ -1,44 +1,48 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { stats } from "../stores/site";
 
 const root = ref(null);
-const shown = ref(stats.map(() => 0));
+const shown = ref([]);
 let observer;
+let animated = false;
+
+watch(stats, () => {
+  shown.value = stats.map((s) => animated ? Number(s.value) || 0 : 0);
+}, { deep: true, immediate: true });
 
 onMounted(() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) {
-    shown.value = stats.map((s) => s.value);
+    animated = true;
+    shown.value = stats.map((s) => Number(s.value) || 0);
     return;
   }
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        observer.unobserve(en.target);
-        stats.forEach((s, i) => animate(i, s.value));
-      });
-    },
-    { threshold: 0.45 }
-  );
-  observer.observe(root.value);
+  observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      animated = true;
+      stats.forEach((s, i) => animate(i, Number(s.value) || 0));
+    });
+  }, { threshold: 0.45 });
+  if (root.value) observer.observe(root.value);
 });
 
-onBeforeUnmount(() => observer && observer.disconnect());
+onBeforeUnmount(() => observer?.disconnect());
 
 function animate(i, end) {
-  const t0 = performance.now();
-  const dur = 1700;
-  const tick = (t) => {
-    const k = Math.min(1, (t - t0) / dur);
-    shown.value[i] = Math.round(end * (1 - Math.pow(1 - k, 3)));
-    if (k < 1) requestAnimationFrame(tick);
+  const start = performance.now();
+  const duration = 1700;
+  const tick = (time) => {
+    const progress = Math.min(1, (time - start) / duration);
+    shown.value[i] = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+    if (progress < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 
-const fmt = (n) => n.toLocaleString("en-US");
+const fmt = (n) => Number(n || 0).toLocaleString("en-US");
 </script>
 
 <template>
@@ -47,7 +51,7 @@ const fmt = (n) => n.toLocaleString("en-US");
       <div class="stats-grid">
         <div v-for="(s, i) in stats" :key="s.label" class="stat" data-aos="zoom-in">
           <i :class="s.icon"></i>
-          <div class="num">{{ fmt(shown[i]) }}{{ shown[i] === s.value ? s.suffix : "" }}</div>
+          <div class="num">{{ fmt(shown[i]) }}{{ shown[i] === Number(s.value) ? s.suffix : "" }}</div>
           <p>{{ s.label }}</p>
         </div>
       </div>

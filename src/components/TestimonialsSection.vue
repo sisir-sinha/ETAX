@@ -5,7 +5,7 @@ import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 
-import { testimonials } from "../stores/site";
+import { testimonials, site } from "../stores/site";
 import SectionHead from "./SectionHead.vue";
 
 defineProps({
@@ -27,8 +27,8 @@ onMounted(() => {
     <div class="container">
       <SectionHead
         eyebrow="Testimonials"
-        :title="title"
-        text="Real words from factory owners, founders, doctors and NGOs who trust ETAX with their compliance."
+        :title="site.testimonialsTitle || title"
+        :text="site.testimonialsText"
         center
       />
       <div :data-aos="fromRight ? 'fade-left' : undefined">

@@ -10,6 +10,7 @@ const parts = [
   "supabase/migrations/0001_schema.sql",
   "supabase/migrations/0002_reports.sql",
   "supabase/seed.sql",
+  "supabase/migrations/0004_homepage_controls.sql",
   "supabase/migrations/0003_bootstrap_admin.sql",
 ];
 

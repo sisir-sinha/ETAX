@@ -7,6 +7,8 @@ import { ui, openQuote, toggleDrawer, toggleSearch } from "../stores/ui";
 const route = useRoute();
 const stuck = ref(false);
 const drawerServiceOpen = ref(false);
+const menuItems = computed(() => (Array.isArray(site.menuItems) ? site.menuItems : []).filter((item) => item.enabled !== false && item.label && item.path));
+const isExternal = (path) => /^https?:\/\//i.test(path || "");
 
 const nav = computed(() => {
   const p = route.path;
@@ -44,21 +46,21 @@ function go() {
     <div class="topbar">
       <div class="container topbar-inner">
         <ul class="topbar-info">
-          <li><i class="fa-solid fa-location-dot"></i> DOHS Baridhara, Dhaka 1212, Bangladesh</li>
+          <li><i class="fa-solid fa-location-dot"></i> {{ site.locationText || site.address }}</li>
           <li>
             <a :href="`mailto:${site.email}`"><i class="fa-solid fa-envelope"></i> {{ site.email }}</a>
           </li>
-          <li class="hide-md"><i class="fa-regular fa-clock"></i> Sat – Thu: 9.00 am – 6.00 pm</li>
+          <li class="hide-md"><i class="fa-regular fa-clock"></i> {{ site.hourNote }}</li>
         </ul>
         <div class="topbar-right">
-          <a class="topbar-phone" href="tel:+8801711123456">
+          <a class="topbar-phone" :href="`tel:${site.phone}`">
             <i class="fa-solid fa-phone-volume"></i> {{ site.phone }}
           </a>
           <span class="topbar-sep"></span>
-          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-          <a href="#" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
-          <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a v-if="site.facebook" :href="site.facebook" aria-label="Facebook" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>
+          <a v-if="site.linkedin" :href="site.linkedin" aria-label="LinkedIn" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a v-if="site.twitter" :href="site.twitter" aria-label="X (Twitter)" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i></a>
+          <a v-if="site.youtube" :href="site.youtube" aria-label="YouTube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i></a>
         </div>
       </div>
     </div>
@@ -72,22 +74,20 @@ function go() {
 
         <nav class="mainnav" aria-label="Main navigation">
           <ul>
-            <li><RouterLink to="/" :class="{ active: nav === 'home' }">Home</RouterLink></li>
-            <li><RouterLink to="/about" :class="{ active: nav === 'about' }">About Us</RouterLink></li>
-            <li class="has-dropdown">
-              <RouterLink to="/services" :class="{ active: nav === 'services' }">
-                Services <i class="fa-solid fa-angle-down"></i>
-              </RouterLink>
-              <ul class="dropdown">
-                <li v-for="s in services" :key="s.slug">
-                  <RouterLink :to="`/service/${s.slug}`"><i :class="s.icon"></i> {{ s.title }}</RouterLink>
-                </li>
-              </ul>
+            <li v-for="item in menuItems" :key="item.key || item.path" :class="{ 'has-dropdown': item.key === 'services' }">
+              <template v-if="item.key === 'services'">
+                <RouterLink :to="item.path" :class="{ active: nav === 'services' }">
+                  {{ item.label }} <i class="fa-solid fa-angle-down"></i>
+                </RouterLink>
+                <ul class="dropdown">
+                  <li v-for="service in services" :key="service.slug">
+                    <RouterLink :to="`/service/${service.slug}`"><i :class="service.icon"></i> {{ service.title }}</RouterLink>
+                  </li>
+                </ul>
+              </template>
+              <a v-else-if="isExternal(item.path)" :href="item.path" target="_blank" rel="noopener">{{ item.label }}</a>
+              <RouterLink v-else :to="item.path" :class="{ active: nav === item.key }">{{ item.label }}</RouterLink>
             </li>
-            <li><RouterLink to="/projects" :class="{ active: nav === 'projects' }">Case Studies</RouterLink></li>
-            <li><RouterLink to="/team" :class="{ active: nav === 'team' }">Our Team</RouterLink></li>
-            <li><RouterLink to="/blog" :class="{ active: nav === 'blog' }">News</RouterLink></li>
-            <li><RouterLink to="/contact" :class="{ active: nav === 'contact' }">Contact</RouterLink></li>
           </ul>
         </nav>
 
@@ -124,31 +124,25 @@ function go() {
       </div>
       <nav aria-label="Mobile navigation">
         <ul class="drawer-nav">
-          <li><RouterLink to="/" @click="go">Home</RouterLink></li>
-          <li><RouterLink to="/about" @click="go">About Us</RouterLink></li>
-          <li class="drawer-accordion" :class="{ expanded: drawerServiceOpen }">
-            <button
-              class="drawer-acc-btn"
-              :aria-expanded="drawerServiceOpen"
-              @click="drawerServiceOpen = !drawerServiceOpen"
-            >
-              Services <i class="fa-solid fa-plus"></i>
-            </button>
-            <ul class="drawer-sub">
-              <li><RouterLink to="/services" @click="go">All Services</RouterLink></li>
-              <li v-for="s in services" :key="s.slug">
-                <RouterLink :to="`/service/${s.slug}`" @click="go">{{ s.title }}</RouterLink>
-              </li>
-            </ul>
+          <li v-for="item in menuItems" :key="item.key || item.path" class="drawer-accordion" :class="{ expanded: item.key === 'services' && drawerServiceOpen }">
+            <template v-if="item.key === 'services'">
+              <button class="drawer-acc-btn" :aria-expanded="drawerServiceOpen" @click="drawerServiceOpen = !drawerServiceOpen">
+                {{ item.label }} <i class="fa-solid fa-plus"></i>
+              </button>
+              <ul class="drawer-sub">
+                <li><RouterLink :to="item.path" @click="go">All {{ item.label }}</RouterLink></li>
+                <li v-for="service in services" :key="service.slug">
+                  <RouterLink :to="`/service/${service.slug}`" @click="go">{{ service.title }}</RouterLink>
+                </li>
+              </ul>
+            </template>
+            <a v-else-if="isExternal(item.path)" :href="item.path" target="_blank" rel="noopener" @click="go">{{ item.label }}</a>
+            <RouterLink v-else :to="item.path" @click="go">{{ item.label }}</RouterLink>
           </li>
-          <li><RouterLink to="/projects" @click="go">Case Studies</RouterLink></li>
-          <li><RouterLink to="/team" @click="go">Our Team</RouterLink></li>
-          <li><RouterLink to="/blog" @click="go">News</RouterLink></li>
-          <li><RouterLink to="/contact" @click="go">Contact</RouterLink></li>
         </ul>
       </nav>
       <div class="drawer-foot">
-        <a href="tel:+8801711123456"><i class="fa-solid fa-phone-volume"></i> {{ site.phone }}</a>
+        <a :href="`tel:${site.phone}`"><i class="fa-solid fa-phone-volume"></i> {{ site.phone }}</a>
         <a :href="`mailto:${site.email}`"><i class="fa-solid fa-envelope"></i> {{ site.email }}</a>
         <button class="btn btn-primary" @click="openQuote()">Get a Free Quote</button>
       </div>

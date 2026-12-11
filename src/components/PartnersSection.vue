@@ -3,7 +3,7 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import { Autoplay } from "swiper/modules";
 import "swiper/css";
 
-import { partners } from "../stores/site";
+import { partners, site } from "../stores/site";
 
 defineProps({ fromLeft: { type: Boolean, default: false } });
 const modules = [Autoplay];
@@ -12,7 +12,7 @@ const modules = [Autoplay];
 <template>
   <section class="section" style="padding: 52px 0 64px">
     <div class="container">
-      <p style="text-align: center" class="eyebrow">Trusted by growing companies in Bangladesh</p>
+      <p style="text-align: center" class="eyebrow">{{ site.trustedTitle || 'Trusted by growing companies in Bangladesh' }}</p>
       <div style="margin-top: 2rem" :data-aos="fromLeft ? 'fade-right' : undefined">
         <Swiper
           class="partners-swiper"
